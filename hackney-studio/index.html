@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atin's Place – Hackney Mews Studio</title>
+<meta name="description" content="Quiet self-contained studio in a Hackney mews near London Fields, Broadway Market and Victoria Park. Book direct with the host.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm, plain, a host's own front door
+   IDEA a London mews: brick, a painted door, garden green
+   PICTURE the real studio photos, large, in a sideways gallery
+   COLOUR brick #a8432c, deep green #1f3d33, warm white
+   TYPE Fraunces titles, Work Sans text */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f4,#141a17);--ink:light-dark(#1d1a17,#efe9e1);--mute:light-dark(#6b625a,#a9a196);--brick:#a8432c;--green:light-dark(#1f3d33,#2c5446);--card:light-dark(#fff,#1d2420);--line:light-dark(#e6ddd2,#2f3833);--busy:light-dark(#e9e2da,#2a302c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:auto}
+a{color:var(--brick)}
+button,input,select,textarea{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--green);color:#f4efe8}
+header .band{padding-bottom:20px}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+.top p{margin:0;color:#cfe0d6}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.badges span{background:#ffffff1f;border-radius:99px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.cta{display:inline-block;background:var(--brick);color:#fff;text-decoration:none;border-radius:10px;padding:12px 20px;font-weight:600;min-height:44px}
+</style>
+<header><div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Atin's Place – a quiet studio in a Hackney mews</h1>
+      <p>Self-contained, own entrance, your own patio. Five minutes from London Fields.</p>
+    </div>
+    <a class="cta" href="#book">Check dates &amp; book</a>
+  </div>
+  <div class="badges">
+    <span>★ 4.95 · 66 reviews on Airbnb</span><span>Guest favourite</span><span>Superhost, 14 years hosting</span><span>Book direct – no booking-site fees</span>
+  </div>
+</div></div></header>
+
+<style>
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 max(5vw,16px) 8px;background:var(--green)}
+.gal figure{flex:0 0 min(82vw,640px);margin:0;scroll-snap-align:start;position:relative}
+.gal img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block;background:#2c5446}
+.gal figcaption{position:absolute;left:10px;bottom:10px;background:#000a;color:#fff;font-size:13px;padding:2px 10px;border-radius:99px}
+.galnav{background:var(--green);padding:6px max(5vw,16px) 20px;display:flex;gap:8px}
+.galnav button{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff55;background:transparent;color:#fff;cursor:pointer;font-size:20px}
+</style>
+<div class="gal" id="gal" tabindex="0" aria-label="Photos of the studio"></div>
+<div class="galnav"><button id="prev" aria-label="Previous photo">‹</button><button id="next" aria-label="Next photo">›</button></div>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+.facts{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.facts li{padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.facts b{display:block}
+.note{color:var(--mute);font-size:14px}
+</style>
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>The studio</h2>
+    <p>A quiet, self-contained studio on a peaceful residential mews in Hackney, a short walk from London Fields, Broadway Market, Victoria Park, cafés and transport.</p>
+    <p>It's one generous open-plan room with an en-suite bathroom, a double bed and a sofa bed. It suits couples, solo travellers and small families. It can sleep four adults but feels cramped – we'd suggest two adults plus up to two children. Simple storage: a chest of drawers and hanging space.</p>
+    <p>There's a kitchenette, not a full kitchen: microwave, kettle, small fridge, crockery and cutlery. No cooker, hob or sink – drinking water is from the bathroom tap, and washing-up liquid is provided.</p>
+    <p>The patio tables and chairs outside the glass doors are yours alone. We live upstairs and are usually around if you need anything.</p>
+  </div>
+  <div>
+    <ul class="facts">
+      <li><b>Sleeps</b>2 comfortably, up to 4 (double bed + sofa bed)</li>
+      <li><b>Wifi</b>Fast fibre, about 500 Mbps</li>
+      <li><b>Outside</b>Private patio seating</li>
+      <li><b>Also</b>Pets welcome · luggage drop-off · hairdryer · long stays welcome · paid parking nearby</li>
+      <li><b>Not here</b>TV, full kitchen, guest washing machine</li>
+      <li><b>House rules</b>No smoking inside or out (vaping outside only) · no unbooked guests · exterior security cameras</li>
+    </ul>
+  </div>
+</div></section>
+
+<style>
+#book{background:light-dark(#f3ece4,#18201c);border-block:1px solid var(--line)}
+.bk{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.bk{grid-template-columns:minmax(0,1fr)}}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.calhead b{font-size:18px}
+.calhead button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.dow{font-size:13px;color:var(--mute);padding:4px 0}
+.d{border:0;border-radius:8px;min-height:46px;background:transparent;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:2px}
+.d small{font-size:11px;color:var(--mute)}
+.d:hover:not(:disabled){background:var(--line)}
+.d:disabled{cursor:default;color:var(--mute)}
+.d.busy{background:var(--busy);text-decoration:line-through}
+.d.sel{background:var(--brick);color:#fff}.d.sel small{color:#fde}
+.d.mid{background:light-dark(#f1d3ca,#4a2a22)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.total{font-family:Fraunces,Georgia,serif;font-size:clamp(34px,5vw,46px);line-height:1;margin:6px 0 2px}
+.rows{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+.rows td{padding:5px 0;border-bottom:1px solid var(--line)}.rows td:last-child{text-align:right;white-space:nowrap}
+label{display:block;font-weight:500;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.go{width:100%;margin-top:14px;border:0;cursor:pointer}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.msg{margin-top:12px;padding:12px;border-radius:10px;background:light-dark(#e6f1ea,#1f3328);display:none}
+.err{color:var(--brick);font-weight:500}
+</style>
+<section class="band" id="book"><div class="wrap">
+  <h2>Check dates and book</h2>
+  <p class="note" id="synced">Loading availability…</p>
+  <div class="bk">
+    <div class="cal">
+      <div class="calhead"><button id="mPrev" aria-label="Previous month">‹</button><b id="mName"></b><button id="mNext" aria-label="Next month">›</button></div>
+      <div class="grid" id="grid"></div>
+      <div class="legend"><span><i style="background:var(--busy)"></i>Booked</span><span><i style="background:var(--brick)"></i>Your dates</span><span>Price shown is per night</span></div>
+    </div>
+    <form class="sum" id="form" novalidate>
+      <div class="note" id="datesTxt">Pick your arrival date, then your departure date.</div>
+      <div class="total" id="total">–</div>
+      <div class="note" id="per"></div>
+      <table class="rows" id="rows"></table>
+      <div id="warn" class="err"></div>
+      <label for="guests">Guests</label>
+      <select id="guests"><option value="1">1 guest</option><option value="2" selected>2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option></select>
+      <label for="name">Your name</label><input id="name" autocomplete="name" required>
+      <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+      <label for="phone">Phone / WhatsApp (optional)</label><input id="phone" type="tel" autocomplete="tel">
+      <label for="note">Anything we should know?</label><textarea id="note" rows="3"></textarea>
+      <button class="cta go" id="send" type="submit" disabled>Request these dates</button>
+      <div class="msg" id="done"></div>
+      <p class="note">No payment now. We'll confirm within a few hours and send a secure card payment link (Visa, Mastercard, Amex, Apple Pay, Google Pay). Your dates are held once paid.</p>
+    </form>
+  </div>
+</div></section>
+
+<style>
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.terms div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.terms h3{margin:0 0 6px;font-size:17px}
+footer{background:var(--green);color:#cfe0d6;font-size:14px}
+footer a{color:#fff}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Good to know</h2>
+  <div class="terms">
+    <div><h3>Prices</h3><p>Same nightly rates as our Airbnb listing, plus a £50 cleaning fee per stay and £20 per night for each guest over two. Minimum stay two nights, three over New Year.</p></div>
+    <div><h3>Last-minute</h3><p>Arriving within three days? 10% off the nightly rate, worked out automatically.</p></div>
+    <div><h3>Paying</h3><p>Card payment through Stripe, charged in pounds. We never see or store your card details.</p></div>
+    <div><h3>Cancelling</h3><p>Full refund up to 14 days before arrival, 50% up to 7 days before, none after that.</p></div>
+    <div><h3>Arriving</h3><p>Check-in from 3pm, check-out by 11am. Own front door, self check-in, and we're upstairs if you need us.</p></div>
+    <div><h3>Reviews</h3><p>Read all 66 guest reviews on our <a href="https://www.airbnb.co.uk/rooms/867221801593363473">Airbnb listing</a>.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="band wrap">Atin's Place · Hackney, London E8 · <a href="#book">Check dates</a></div></footer>
+
+<script>
+{
+// ===== SETTINGS – edit these =====
+const CONTACT_EMAIL = "atinwickham@gmail.com"; // where booking requests go
+const RATES = {weeknight:125, weekend:160, winterWeeknight:100, summerWeeknight:138, summerWeekend:176};
+const CLEANING = 50, EXTRA_GUEST = 20, MIN_NIGHTS = 2, LASTMIN = 0.10;
+// Special dates: [from, to (inclusive nights), multiplier, min nights]
+const SPECIAL = [["12-30","01-01",1.5,3]];
+// =================================
+
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const md=d=>`${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,dd]=s.split("-").map(Number);return new Date(y,m-1,dd)};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const today=new Date();today.setHours(0,0,0,0);
+const fmt=d=>d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+const gbp=n=>"£"+n.toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+
+function special(d){const m=md(d);for(const [a,b,mult,min] of SPECIAL){const inR=a<=b?(m>=a&&m<=b):(m>=a||m<=b);if(inR)return{mult,min}}return null}
+function nightly(d){
+  const mo=d.getMonth()+1,dow=d.getDay(),wk=dow===5||dow===6;
+  let p;
+  if(mo===7||mo===8)p=wk?RATES.summerWeekend:RATES.summerWeeknight;
+  else if(mo>=11||mo<=2)p=wk?RATES.weekend:RATES.winterWeeknight;
+  else p=wk?RATES.weekend:RATES.weeknight;
+  const s=special(d);if(s)p=Math.round(p*s.mult);
+  return p;
+}
+
+let busy=new Set(),start=null,end=null,view=new Date(today.getFullYear(),today.getMonth(),1);
+const $=id=>document.getElementById(id);
+
+// Photos (from the Airbnb listing)
+const P="https://a0.muscache.com/im/pictures/hosting/Hosting-867221801593363473/original/";
+const photos=[["7a46b095-7aa0-4963-9558-ac98358eabd0","The studio"],["f9ee07f6-6812-4dc6-af9c-ccbfdde1ca4a",""],["4147b123-ec89-44cc-8118-9b338a4e5f1e",""],["57e98524-a402-4b0c-aaa6-d2c5448766b7",""],["22e4d81d-fa1d-4d21-9ca6-621a7e7404d7",""],["3ea5e6d0-a74c-42c1-9a82-2bfec62a4b9c","Bedroom"],["ea0b6ae2-f4b1-48fb-9f29-9feec18693d9","Living room"]];
+$("gal").innerHTML=photos.map(([id,c],i)=>`<figure><img src="${P}${id}.jpeg?im_w=1200" alt="${c||"Studio photo "+(i+1)}" loading="${i<2?"eager":"lazy"}" referrerpolicy="no-referrer">${c?`<figcaption>${c}</figcaption>`:""}</figure>`).join("");
+const gal=$("gal");
+const step=dir=>gal.scrollBy({left:dir*gal.querySelector("figure").offsetWidth,behavior:"smooth"});
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+gal.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)});
+
+function isFree(a,b){for(let d=a;d<b;d=addDays(d,1))if(busy.has(key(d)))return false;return true}
+
+function draw(){
+  $("mName").textContent=view.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+  $("mPrev").disabled=view<=new Date(today.getFullYear(),today.getMonth(),1);
+  let h=["M","T","W","T","F","S","S"].map(x=>`<div class="dow">${x}</div>`).join("");
+  const first=(view.getDay()+6)%7;h+="<div></div>".repeat(first);
+  const days=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  for(let i=1;i<=days;i++){
+    const d=new Date(view.getFullYear(),view.getMonth(),i),k=key(d),past=d<today,b=busy.has(k);
+    const isS=start&&k===key(start),isE=end&&k===key(end),mid=start&&end&&d>start&&d<end;
+    // a booked night can still be a departure day
+    const canEnd=start&&!end&&d>start&&isFree(start,d);
+    const dis=past||(b&&!canEnd);
+    h+=`<button type="button" class="d${b?" busy":""}${isS||isE?" sel":""}${mid?" mid":""}" data-k="${k}" ${dis?"disabled":""} aria-label="${fmt(d)}${b?", booked":", £"+nightly(d)}">${i}<small>${past||b?"&nbsp;":"£"+nightly(d)}</small></button>`;
+  }
+  $("grid").innerHTML=h;
+}
+$("grid").addEventListener("click",e=>{
+  const t=e.target.closest(".d");if(!t||t.disabled)return;
+  const d=parse(t.dataset.k);
+  if(!start||end||d<=start){ if(busy.has(t.dataset.k))return; start=d;end=null; }
+  else if(isFree(start,d)) end=d;
+  else {start=d;end=null}
+  draw();quote();
+});
+$("mPrev").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);draw()};
+$("mNext").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);draw()};
+$("guests").onchange=quote;
+
+let current=null;
+function quote(){
+  current=null;$("warn").textContent="";$("rows").innerHTML="";$("per").textContent="";$("send").disabled=true;
+  if(!start){$("datesTxt").textContent="Pick your arrival date, then your departure date.";$("total").textContent="–";return}
+  if(!end){$("datesTxt").textContent=`Arrive ${fmt(start)} – now pick your departure date.`;$("total").textContent="–";return}
+  const n=Math.round((end-start)/864e5),g=+$("guests").value;
+  let rooms=0,minN=MIN_NIGHTS;
+  for(let d=start;d<end;d=addDays(d,1)){rooms+=nightly(d);const s=special(d);if(s)minN=Math.max(minN,s.min)}
+  const lead=Math.round((start-today)/864e5),disc=lead<=3?Math.round(rooms*LASTMIN):0;
+  const extra=Math.max(0,g-2)*EXTRA_GUEST*n,tot=rooms-disc+CLEANING+extra;
+  $("datesTxt").textContent=`${fmt(start)} → ${fmt(end)}`;
+  $("total").textContent=gbp(tot);
+  $("per").textContent=`${n} night${n>1?"s":""} · ${g} guest${g>1?"s":""} · about ${gbp(Math.round(tot/n))} a night all in`;
+  $("rows").innerHTML=`<tr><td>${n} night${n>1?"s":""}</td><td>${gbp(rooms)}</td></tr>`+(disc?`<tr><td>Last-minute 10% off</td><td>−${gbp(disc)}</td></tr>`:"")+(extra?`<tr><td>Extra guests</td><td>${gbp(extra)}</td></tr>`:"")+`<tr><td>Cleaning</td><td>${gbp(CLEANING)}</td></tr><tr><td><b>Total</b></td><td><b>${gbp(tot)}</b></td></tr>`;
+  if(n<minN){$("warn").textContent=`Minimum stay for these dates is ${minN} nights.`;return}
+  current={n,g,tot,rooms,disc,extra};$("send").disabled=false;
+}
+
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();if(!current)return;
+  const name=$("name").value.trim(),email=$("email").value.trim();
+  if(!name||!/^\S+@\S+\.\S+$/.test(email)){$("warn").textContent="Please add your name and a valid email.";return}
+  const body=`Booking request – Atin's Place\n\nArrive: ${fmt(start)}\nDepart: ${fmt(end)}\nNights: ${current.n}\nGuests: ${current.g}\nQuoted total: ${gbp(current.tot)}\n\nName: ${name}\nEmail: ${email}\nPhone: ${$("phone").value.trim()||"-"}\n\n${$("note").value.trim()}`;
+  const href=`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Booking request ${key(start)} to ${key(end)}`)}&body=${encodeURIComponent(body)}`;
+  const box=$("done");box.style.display="block";
+  box.textContent="";
+  const p=document.createElement("p");p.style.margin="0 0 8px";p.textContent="Your email app should open with the request filled in – just press send. If it doesn't, copy the details below and email them to "+CONTACT_EMAIL+".";
+  const pre=document.createElement("pre");pre.style.cssText="white-space:pre-wrap;font:14px/1.4 inherit;margin:0";pre.textContent=body;
+  box.append(p,pre);
+  location.href=href;
+});
+
+// Availability, refreshed from the Airbnb calendar by a GitHub job
+fetch("busy.json?"+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
+  busy=new Set(j.busy||[]);
+  const u=j.updated?new Date(j.updated):null;
+  $("synced").textContent=u?`Availability updated ${u.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}. Prices per night shown on each date.`:"Prices per night shown on each date.";
+}).catch(()=>{$("synced").textContent="Couldn't load availability just now – we'll confirm your dates by email."}).finally(()=>{draw();quote()});
+draw();
+}
+</script>
+</body>
+</html>

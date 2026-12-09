@@ -1,0 +1,18 @@
+# Atin's Place – direct booking site
+
+Static site for GitHub Pages. Guests pick dates, see the full price, and send a booking request by email. You confirm and send a Stripe payment link.
+
+## Setup (once)
+1. Put these files in the repo `AtinWix/hackney-studio`.
+2. Settings → Secrets and variables → Actions → New repository secret
+   - Name: `AIRBNB_ICAL_URL`
+   - Value: your Airbnb calendar export link (the .ics link)
+3. Settings → Pages → Deploy from branch → `main`, folder `/ (root)`.
+4. Actions → "Update availability from Airbnb" → Run workflow (it then runs every 3 hours).
+5. In `index.html`, change `CONTACT_EMAIL` near the bottom.
+
+## Prices
+These are set in the SETTINGS block at the bottom of `index.html`: weeknight £125, weekend £160, winter weeknight £100, Jul–Aug £138/£176, NYE +50% with a 3-night minimum, cleaning £50, £20 per extra guest per night, 2-night minimum, 10% off within 3 days of arrival.
+
+## Taking payment
+Stripe Dashboard → Payment Links → create a link for the quoted amount in GBP → email it to the guest. Block the dates in Airbnb straight away so the calendars stay in step.
