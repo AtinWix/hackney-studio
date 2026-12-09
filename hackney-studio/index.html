@@ -157,10 +157,10 @@ footer a{color:#fff}
 <section class="band"><div class="wrap">
   <h2>Good to know</h2>
   <div class="terms">
-    <div><h3>Prices</h3><p>Same nightly rates as our Airbnb listing, plus a £50 cleaning fee per stay and £20 per night for each guest over two. Minimum stay two nights, three over New Year.</p></div>
+    <div><h3>Prices</h3><p>Same nightly rates as our Airbnb listing, plus a £50 cleaning fee per stay and £20 per person per night for each guest after the first. Minimum stay two nights, three over New Year.</p></div>
     <div><h3>Last-minute</h3><p>Arriving within three days? 10% off the nightly rate, worked out automatically.</p></div>
     <div><h3>Paying</h3><p>Card payment through Stripe, charged in pounds. We never see or store your card details.</p></div>
-    <div><h3>Cancelling</h3><p>Full refund up to 14 days before arrival, 50% up to 7 days before, none after that.</p></div>
+    <div><h3>Cancelling</h3><p>Bookings are non-refundable once paid.</p></div>
     <div><h3>Arriving</h3><p>Check-in from 3pm, check-out by 11am. Own front door, self check-in, and we're upstairs if you need us.</p></div>
     <div><h3>Reviews</h3><p>Read all 66 guest reviews on our <a href="https://www.airbnb.co.uk/rooms/867221801593363473">Airbnb listing</a>.</p></div>
   </div>
@@ -249,7 +249,7 @@ function quote(){
   let rooms=0,minN=MIN_NIGHTS;
   for(let d=start;d<end;d=addDays(d,1)){rooms+=nightly(d);const s=special(d);if(s)minN=Math.max(minN,s.min)}
   const lead=Math.round((start-today)/864e5),disc=lead<=3?Math.round(rooms*LASTMIN):0;
-  const extra=Math.max(0,g-2)*EXTRA_GUEST*n,tot=rooms-disc+CLEANING+extra;
+  const extra=Math.max(0,g-1)*EXTRA_GUEST*n,tot=rooms-disc+CLEANING+extra;
   $("datesTxt").textContent=`${fmt(start)} → ${fmt(end)}`;
   $("total").textContent=gbp(tot);
   $("per").textContent=`${n} night${n>1?"s":""} · ${g} guest${g>1?"s":""} · about ${gbp(Math.round(tot/n))} a night all in`;
