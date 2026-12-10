@@ -131,7 +131,7 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
     <form class="sum" id="form" novalidate>
       <div class="note" id="datesTxt">Pick your arrival date, then your departure date.</div>
       <div class="total" id="total">–</div>
-      <div class="note" id="per"></div>
+      <div class="note" id="per"></div><div id="save" style="font-weight:600;color:var(--brick);margin-top:4px"></div>
       <table class="rows" id="rows"></table>
       <div id="warn" class="err"></div>
       <label for="guests">Guests</label>
@@ -188,7 +188,7 @@ const fmt=d=>d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"
 const gbp=n=>"£"+n.toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 
 function special(d){const m=md(d);for(const [a,b,mult,min] of SPECIAL){const inR=a<=b?(m>=a&&m<=b):(m>=a||m<=b);if(inR)return{mult,min}}return null}
-let PRICES=null,PSTART=null;function PT(d){if(!PRICES)return 0;const v=PRICES[Math.round((d-PSTART)/864e5)];return v>0?Math.round(v*0.9):0}function nightly(d){const t=PT(d);if(t)return t;
+let PRICES=null,PSTART=null;function PT(d){if(!PRICES)return 0;const v=PRICES[Math.round((d-PSTART)/864e5)];return v>0?Math.round(v*0.9):0}function AR(d){const v=PRICES?PRICES[Math.round((d-PSTART)/864e5)]:0;return v>0?v:Math.round(nightly(d)/0.9)}function nightly(d){const t=PT(d);if(t)return t;
   const mo=d.getMonth()+1,dow=d.getDay(),wk=dow===5||dow===6;
   let p;
   if(mo===7||mo===8)p=wk?RATES.summerWeekend:RATES.summerWeeknight;
@@ -242,7 +242,7 @@ $("guests").onchange=quote;
 
 let current=null;
 function quote(){
-  current=null;$("warn").textContent="";$("rows").innerHTML="";$("per").textContent="";$("send").disabled=true;
+  current=null;$("warn").textContent="";$("save").textContent="";$("rows").innerHTML="";$("per").textContent="";$("send").disabled=true;
   if(!start){$("datesTxt").textContent="Pick your arrival date, then your departure date.";$("total").textContent="–";return}
   if(!end){$("datesTxt").textContent=`Arrive ${fmt(start)} – now pick your departure date.`;$("total").textContent="–";return}
   const n=Math.round((end-start)/864e5),g=+$("guests").value;
@@ -251,7 +251,7 @@ function quote(){
   const lead=Math.round((start-today)/864e5),disc=Math.round(rooms*Math.max(lead<=3?LASTMIN:0,n>=7?0.1:0));
   const extra=Math.max(0,g-1)*EXTRA_GUEST*n,tot=rooms-disc+CLEANING+extra;
   $("datesTxt").textContent=`${fmt(start)} → ${fmt(end)}`;
-  $("total").textContent=gbp(tot);
+  $("total").textContent=gbp(tot);let ar=0;for(let d=start;d<end;d=addDays(d,1))ar+=AR(d);const at=ar-Math.round(ar*Math.max(lead<=3?LASTMIN:0,n>=7?0.1:0))+CLEANING+extra;$("save").textContent=at>tot?"On Airbnb: "+gbp(at)+" · Book direct and save "+gbp(at-tot):"";
   $("per").textContent=`${n} night${n>1?"s":""} · ${g} guest${g>1?"s":""} · about ${gbp(Math.round(tot/n))} a night all in`;
   $("rows").innerHTML=`<tr><td>${n} night${n>1?"s":""}</td><td>${gbp(rooms)}</td></tr>`+(disc?`<tr><td>Discount</td><td>−${gbp(disc)}</td></tr>`:"")+(extra?`<tr><td>Extra guests</td><td>${gbp(extra)}</td></tr>`:"")+`<tr><td>Cleaning</td><td>${gbp(CLEANING)}</td></tr><tr><td><b>Total</b></td><td><b>${gbp(tot)}</b></td></tr>`;
   if(n<minN){$("warn").textContent=`Minimum stay for these dates is ${minN} nights.`;return}
