@@ -46,7 +46,7 @@ header .band{padding-bottom:20px}
     <a class="cta" href="#book">Check dates &amp; book</a>
   </div>
   <div class="badges">
-    <span>★ 4.95 · 66 reviews on Airbnb</span><span>Guest favourite</span><span>Superhost, 14 years hosting</span><span>Book direct – no booking-site fees</span>
+    <span>★ 4.95 · 66 reviews on Airbnb</span><span>Guest favourite</span><span>Superhost, 14 years hosting</span><span>Book direct – 10% less than Airbnb</span>
   </div>
 </div></div></header>
 
@@ -157,8 +157,8 @@ footer a{color:#fff}
 <section class="band"><div class="wrap">
   <h2>Good to know</h2>
   <div class="terms">
-    <div><h3>Prices</h3><p>Same nightly rates as our Airbnb listing, plus a £50 cleaning fee per stay and £20 per person per night for each guest after the first. Minimum stay two nights, three over New Year.</p></div>
-    <div><h3>Last-minute</h3><p>Arriving within three days? 10% off the nightly rate, worked out automatically.</p></div>
+    <div><h3>Prices</h3><p>Nightly rates 10% below our Airbnb listing, plus a £50 cleaning fee per stay and £20 per person per night for each guest after the first. Minimum stay two nights, three over New Year.</p></div>
+    <div><h3>Last-minute</h3><p>Arriving within three days, or staying 7 nights or more? 10% off the nightly rate, worked out automatically.</p></div>
     <div><h3>Paying</h3><p>Card payment through Stripe, charged in pounds. We never see or store your card details.</p></div>
     <div><h3>Cancelling</h3><p>Bookings are non-refundable once paid.</p></div>
     <div><h3>Arriving</h3><p>Check-in from 3pm, check-out by 11am. Own front door, self check-in, and we're upstairs if you need us.</p></div>
@@ -166,7 +166,7 @@ footer a{color:#fff}
   </div>
 </div></section>
 
-<footer><div class="band wrap">Atin's Place · Hackney, London E8 · <a href="#book">Check dates</a></div></footer>
+<footer><div class="band wrap">Atin's Place · Hackney, London E9 · <a href="#book">Check dates</a></div></footer>
 
 <script>
 {
@@ -188,13 +188,13 @@ const fmt=d=>d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"
 const gbp=n=>"£"+n.toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 
 function special(d){const m=md(d);for(const [a,b,mult,min] of SPECIAL){const inR=a<=b?(m>=a&&m<=b):(m>=a||m<=b);if(inR)return{mult,min}}return null}
-function nightly(d){
+let PRICES=null,PSTART=null;function PT(d){if(!PRICES)return 0;const v=PRICES[Math.round((d-PSTART)/864e5)];return v>0?Math.round(v*0.9):0}function nightly(d){const t=PT(d);if(t)return t;
   const mo=d.getMonth()+1,dow=d.getDay(),wk=dow===5||dow===6;
   let p;
   if(mo===7||mo===8)p=wk?RATES.summerWeekend:RATES.summerWeeknight;
   else if(mo>=11||mo<=2)p=wk?RATES.weekend:RATES.winterWeeknight;
   else p=wk?RATES.weekend:RATES.weeknight;
-  const s=special(d);if(s)p=Math.round(p*s.mult);
+  const s=special(d);if(s)p=Math.round(p*s.mult);p=Math.round(p*0.9);
   return p;
 }
 
@@ -248,12 +248,12 @@ function quote(){
   const n=Math.round((end-start)/864e5),g=+$("guests").value;
   let rooms=0,minN=MIN_NIGHTS;
   for(let d=start;d<end;d=addDays(d,1)){rooms+=nightly(d);const s=special(d);if(s)minN=Math.max(minN,s.min)}
-  const lead=Math.round((start-today)/864e5),disc=lead<=3?Math.round(rooms*LASTMIN):0;
+  const lead=Math.round((start-today)/864e5),disc=Math.round(rooms*Math.max(lead<=3?LASTMIN:0,n>=7?0.1:0));
   const extra=Math.max(0,g-1)*EXTRA_GUEST*n,tot=rooms-disc+CLEANING+extra;
   $("datesTxt").textContent=`${fmt(start)} → ${fmt(end)}`;
   $("total").textContent=gbp(tot);
   $("per").textContent=`${n} night${n>1?"s":""} · ${g} guest${g>1?"s":""} · about ${gbp(Math.round(tot/n))} a night all in`;
-  $("rows").innerHTML=`<tr><td>${n} night${n>1?"s":""}</td><td>${gbp(rooms)}</td></tr>`+(disc?`<tr><td>Last-minute 10% off</td><td>−${gbp(disc)}</td></tr>`:"")+(extra?`<tr><td>Extra guests</td><td>${gbp(extra)}</td></tr>`:"")+`<tr><td>Cleaning</td><td>${gbp(CLEANING)}</td></tr><tr><td><b>Total</b></td><td><b>${gbp(tot)}</b></td></tr>`;
+  $("rows").innerHTML=`<tr><td>${n} night${n>1?"s":""}</td><td>${gbp(rooms)}</td></tr>`+(disc?`<tr><td>Discount</td><td>−${gbp(disc)}</td></tr>`:"")+(extra?`<tr><td>Extra guests</td><td>${gbp(extra)}</td></tr>`:"")+`<tr><td>Cleaning</td><td>${gbp(CLEANING)}</td></tr><tr><td><b>Total</b></td><td><b>${gbp(tot)}</b></td></tr>`;
   if(n<minN){$("warn").textContent=`Minimum stay for these dates is ${minN} nights.`;return}
   current={n,g,tot,rooms,disc,extra};$("send").disabled=false;
 }
@@ -273,7 +273,7 @@ $("form").addEventListener("submit",e=>{
 });
 
 // Availability, refreshed from the Airbnb calendar by a GitHub job
-fetch("busy.json?"+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
+fetch("prices.txt?"+Date.now()).then(r=>r.ok?r.text():"").then(t=>{const L=t.trim().split(String.fromCharCode(10));if(L.length>1){PSTART=parse(L[0].trim());PRICES=L[1].split(",").map(Number)}}).catch(()=>{}).then(()=>fetch("busy.json?"+Date.now())).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
   busy=new Set(j.busy||[]);
   const u=j.updated?new Date(j.updated):null;
   $("synced").textContent=u?`Availability updated ${u.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}. Prices per night shown on each date.`:"Prices per night shown on each date.";
