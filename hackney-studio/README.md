@@ -12,7 +12,7 @@ Static site for GitHub Pages. Guests pick dates, see the full price, and send a 
 5. In `index.html`, change `CONTACT_EMAIL` near the bottom.
 
 ## Prices
-These are set in the SETTINGS block at the bottom of `index.html`: weeknight £125, weekend £160, winter weeknight £100, Jul–Aug £138/£176, NYE +50% with a 3-night minimum, cleaning £50, £20 per extra guest per night, 2-night minimum, 10% off within 3 days of arrival.
+These are set in the SETTINGS block at the bottom of `index.html`: weeknight £125, weekend £160, winter weeknight £100, Jul–Aug £138/£176, NYE +50% with a 3-night minimum, cleaning £50, £20 per extra guest per night, 2-night minimum, 10% off within 3 days of arrival or for 7+ nights. Direct rates are 5% below Airbnb.
 
 ## Taking payment
-Stripe Dashboard → Payment Links → create a link for the quoted amount in GBP → email it to the guest. Block the dates in Airbnb straight away so the calendars stay in step.
+Stripe Dashboard → Payment Links → create a link for the quoted amount in GBP → email it to the guest, or send bank details if they chose bank transfer. Block the dates in Airbnb straight away so the calendars stay in step.
