@@ -58,7 +58,7 @@ async function checkout(req, env) {
   const meta = { arrive: q.start, depart: q.end, guests: String(x.g), name: cut(q.name, 100), phone: cut(q.phone, 40), note: cut(q.note, 400), code: x.friend ? "friend" : "" };
   const params = {
     mode: "payment", customer_creation: "always", customer_email: cut(q.email, 200),
-    "payment_method_types[0]": "card",
+    "allowed_payment_method_types[0]": "card",
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "gbp",
     "line_items[0][price_data][unit_amount]": String(x.total * 100),
