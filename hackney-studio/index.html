@@ -140,7 +140,7 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
       <label for="pay">How would you like to pay?</label><select id="pay"><option>Card</option><option>UK bank transfer (no card fees)</option></select>
       <label for="name">Your name</label><input id="name" autocomplete="name" required>
       <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
-      <label for="phone">Phone / WhatsApp (optional)</label><input id="phone" type="tel" autocomplete="tel">
+      <label for="phone">Phone / WhatsApp (for a quick call)</label><input id="phone" type="tel" autocomplete="tel" required>
       <label for="note">Anything we should know?</label><textarea id="note" rows="3"></textarea>
       <button class="cta go" id="send" type="submit" disabled>Request these dates</button>
       <div class="msg" id="done"></div>
@@ -162,7 +162,9 @@ footer a{color:#fff}
     <div><h3>Prices</h3><p>Nightly rates 5% below our Airbnb non-refundable price, plus a £50 cleaning fee per stay and £20 per person per night for each guest after the first. Minimum stay two nights, three over New Year.</p></div>
     <div><h3>Last-minute</h3><p>Arriving within three days, or staying 7 nights or more? 10% off the nightly rate, worked out automatically.</p></div>
     <div><h3>Paying</h3><p>Card through Stripe, or UK bank transfer to avoid card fees. Charged in pounds. We never see or store your card details.</p></div>
-    <div><h3>Cancelling</h3><p>Bookings are non-refundable once paid.</p></div>
+    <div><h3>Booking direct</h3><p>As you're not booking through Airbnb, we have a quick voice or video call with every guest before confirming. If you pay by card, it's only authorised until then, not charged.</p></div>
+    <div><h3>Deposit and rules</h3><p>A £500 refundable deposit is held on your card from arrival. No smoking inside or out (vaping outside only), and no guests who aren't on the booking. Breaking these rules means losing some or all of the deposit.</p></div>
+    <div><h3>Cancelling</h3><p>Bookings are non-refundable once confirmed.</p></div>
     <div><h3>Arriving</h3><p>Check-in from 3pm, check-out by 11am. Own front door, self check-in, and we're upstairs if you need us.</p></div>
     <div><h3>Reviews</h3><p>Read all 66 guest reviews on our <a href="https://www.airbnb.co.uk/rooms/867221801593363473">Airbnb listing</a>.</p></div>
   </div>
@@ -265,14 +267,14 @@ function quote(){
 }
 
 const instant=()=>PAY_URL&&$("pay").value==="Card";
-function payUi(){$("send").textContent=instant()?"Pay and book now":"Request these dates";if(PAY_URL)$("payNote").textContent=instant()?"Pay securely by card now. Non-refundable. Your card is saved and a £500 refundable deposit is held (not charged) on your arrival day.":"We'll confirm within a few hours and send our bank details. Your dates are held once paid."}
+function payUi(){$("send").textContent=instant()?"Book and authorise card":"Request these dates";if(PAY_URL)$("payNote").textContent=instant()?"Your card is authorised now but not charged. We'll have a quick voice or video call with you, then confirm and take payment. If we can't confirm, the hold is released. Non-refundable once confirmed. A £500 refundable deposit is held (not charged) on your arrival day.":"We'll arrange a quick voice or video call, then send our bank details. Your dates are held once paid."}
 $("pay").onchange=payUi;payUi();
-if(location.search.includes("paid=1")){const box=$("done");box.style.display="block";box.textContent="Payment received, thank you. We'll email your check-in details.";box.scrollIntoView({block:"center"})}
+if(location.search.includes("paid=1")){const box=$("done");box.style.display="block";box.textContent="Thank you. Your card has been authorised, not charged. We'll be in touch shortly to arrange a quick call, then confirm your booking.";box.scrollIntoView({block:"center"})}
 
 $("form").addEventListener("submit",async e=>{
   e.preventDefault();if(!current)return;
   const name=$("name").value.trim(),email=$("email").value.trim();
-  if(!name||!/^\S+@\S+\.\S+$/.test(email)){$("warn").textContent="Please add your name and a valid email.";return}
+  if(!name||!/^\S+@\S+\.\S+$/.test(email)||$("phone").value.replace(/\D/g,"").length<7){$("warn").textContent="Please add your name, a valid email and a phone number.";return}
   if(instant()){
     $("send").disabled=true;$("warn").textContent="";
     try{

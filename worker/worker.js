@@ -64,8 +64,10 @@ async function checkout(req, env) {
     "line_items[0][price_data][unit_amount]": String(x.total * 100),
     "line_items[0][price_data][product_data][name]": `Atin's Place, ${q.start} to ${q.end} (${x.n} nights, ${x.g} guests)`,
     "payment_intent_data[setup_future_usage]": "off_session",
+    "payment_intent_data[capture_method]": "manual",
+    "phone_number_collection[enabled]": "true",
     "payment_intent_data[description]": `Stay ${q.start} to ${q.end} - ${meta.name}`,
-    "custom_text[submit][message]": `Non-refundable. Your card is saved and a £${DEPOSIT} refundable deposit is held (not charged) on your arrival day.`,
+    "custom_text[submit][message]": `Your card is only authorised now, not charged. Atin will call you (voice or video) before confirming. If he can't confirm, the hold is released and you pay nothing. Once confirmed, the booking is non-refundable. A £${DEPOSIT} refundable deposit is held (not charged) on your arrival day. Smoking (inside or out; vaping outside only) or guests not on the booking mean losing some or all of it.`,
     success_url: PAGE + "?paid=1", cancel_url: PAGE + "#book",
   };
   for (const [k, v] of Object.entries(meta)) {
@@ -83,7 +85,7 @@ export async function deposits(env, today = londonToday()) {
     const list = await stripe(env, "checkout/sessions?limit=100&status=complete" + (after && "&starting_after=" + after));
     for (const s of list.data) {
       const m = s.metadata || {};
-      if (!m.arrive || s.payment_status !== "paid" || !s.customer) continue;
+      if (!m.arrive || !s.customer) continue;
       const arrive = day(m.arrive), release = day(m.depart) + 2 * DAY;
       if (today < arrive || today > release + 7 * DAY) continue;
       try {
@@ -95,6 +97,7 @@ export async function deposits(env, today = londonToday()) {
         }
         if (today >= day(m.depart)) continue;
         const stay = await stripe(env, `payment_intents/${s.payment_intent}`);
+        if (stay.status !== "succeeded") continue; // not confirmed by Atin yet
         await stripe(env, "payment_intents", {
           amount: String(DEPOSIT * 100), currency: "gbp", customer: s.customer, payment_method: stay.payment_method,
           off_session: "true", confirm: "true", capture_method: "manual",
