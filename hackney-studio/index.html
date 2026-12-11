@@ -144,7 +144,7 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
       <label for="note">Anything we should know?</label><textarea id="note" rows="3"></textarea>
       <button class="cta go" id="send" type="submit" disabled>Request these dates</button>
       <div class="msg" id="done"></div>
-      <p class="note">No payment now. We'll confirm within a few hours and send either a secure card payment link (Visa, Mastercard, Amex, Apple Pay, Google Pay) or our bank details. Your dates are held once paid.</p>
+      <p class="note" id="payNote">No payment now. We'll confirm within a few hours and send either a secure card payment link (Visa, Mastercard, Amex, Apple Pay, Google Pay) or our bank details. Your dates are held once paid.</p>
     </form>
   </div>
 </div></section>
@@ -178,6 +178,7 @@ const RATES = {weeknight:125, weekend:160, winterWeeknight:100, summerWeeknight:
 const CLEANING = 50, EXTRA_GUEST = 20, MIN_NIGHTS = 2, LASTMIN = 0.10;
 // Special dates: [from, to (inclusive nights), multiplier, min nights]
 const SPECIAL = [["12-30","01-01",1.5,3]];
+const PAY_URL = ""; // Cloudflare payment address; empty = email requests only
 // =================================
 
 const pad=n=>String(n).padStart(2,"0");
@@ -263,10 +264,23 @@ function quote(){
   current={n,g,tot,rooms,disc,extra};$("send").disabled=false;
 }
 
-$("form").addEventListener("submit",e=>{
+const instant=()=>PAY_URL&&$("pay").value==="Card";
+function payUi(){$("send").textContent=instant()?"Pay and book now":"Request these dates";if(PAY_URL)$("payNote").textContent=instant()?"Pay securely by card now. Non-refundable. Your card is saved and a £500 refundable deposit is held (not charged) on your arrival day.":"We'll confirm within a few hours and send our bank details. Your dates are held once paid."}
+$("pay").onchange=payUi;payUi();
+if(location.search.includes("paid=1")){const box=$("done");box.style.display="block";box.textContent="Payment received, thank you. We'll email your check-in details.";box.scrollIntoView({block:"center"})}
+
+$("form").addEventListener("submit",async e=>{
   e.preventDefault();if(!current)return;
   const name=$("name").value.trim(),email=$("email").value.trim();
   if(!name||!/^\S+@\S+\.\S+$/.test(email)){$("warn").textContent="Please add your name and a valid email.";return}
+  if(instant()){
+    $("send").disabled=true;$("warn").textContent="";
+    try{
+      const res=await fetch(PAY_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({start:key(start),end:key(end),guests:current.g,code:$("code").value,name,email,phone:$("phone").value,note:$("note").value})});
+      const j=await res.json();if(!j.url)throw new Error(j.error);location.href=j.url;
+    }catch(err){$("warn").textContent=(err.message||"Payment didn't start")+" Please try again or choose bank transfer.";$("send").disabled=false}
+    return;
+  }
   const body=`Booking request – Atin's Place\n\nArrive: ${fmt(start)}\nDepart: ${fmt(end)}\nNights: ${current.n}\nGuests: ${current.g}\nQuoted total: ${gbp(current.tot)}\nDiscount code: ${friend()?$("code").value.trim():"-"}\nPaying by: ${$("pay").value}\n\nName: ${name}\nEmail: ${email}\nPhone: ${$("phone").value.trim()||"-"}\n\n${$("note").value.trim()}`;
   const href=`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Booking request ${key(start)} to ${key(end)}`)}&body=${encodeURIComponent(body)}`;
   const box=$("done");box.style.display="block";
