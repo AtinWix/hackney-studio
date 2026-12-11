@@ -159,7 +159,7 @@ footer a{color:#fff}
 <section class="band"><div class="wrap">
   <h2>Good to know</h2>
   <div class="terms">
-    <div><h3>Prices</h3><p>Nightly rates 5% below our Airbnb listing, plus a £50 cleaning fee per stay and £20 per person per night for each guest after the first. Minimum stay two nights, three over New Year.</p></div>
+    <div><h3>Prices</h3><p>Nightly rates 5% below our Airbnb non-refundable price, plus a £50 cleaning fee per stay and £20 per person per night for each guest after the first. Minimum stay two nights, three over New Year.</p></div>
     <div><h3>Last-minute</h3><p>Arriving within three days, or staying 7 nights or more? 10% off the nightly rate, worked out automatically.</p></div>
     <div><h3>Paying</h3><p>Card through Stripe, or UK bank transfer to avoid card fees. Charged in pounds. We never see or store your card details.</p></div>
     <div><h3>Cancelling</h3><p>Bookings are non-refundable once paid.</p></div>
@@ -191,13 +191,13 @@ const fmt=d=>d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"
 const gbp=n=>"£"+n.toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 
 function special(d){const m=md(d);for(const [a,b,mult,min] of SPECIAL){const inR=a<=b?(m>=a&&m<=b):(m>=a||m<=b);if(inR)return{mult,min}}return null}
-let PRICES=null,PSTART=null;function PT(d){if(!PRICES)return 0;const v=PRICES[Math.round((d-PSTART)/864e5)];return v>0?Math.round(v*0.95):0}function AR(d){const v=PRICES?PRICES[Math.round((d-PSTART)/864e5)]:0;return v>0?v:Math.round(nightly(d)/0.95)}function nightly(d){const t=PT(d);if(t)return t;
+let PRICES=null,PSTART=null;function PT(d){if(!PRICES)return 0;const v=PRICES[Math.round((d-PSTART)/864e5)];return v>0?Math.round(v*0.855):0}function AR(d){const v=PRICES?PRICES[Math.round((d-PSTART)/864e5)]:0;return v>0?Math.round(v*0.9):Math.round(nightly(d)/0.95)}function nightly(d){const t=PT(d);if(t)return t;
   const mo=d.getMonth()+1,dow=d.getDay(),wk=dow===5||dow===6;
   let p;
   if(mo===7||mo===8)p=wk?RATES.summerWeekend:RATES.summerWeeknight;
   else if(mo>=11||mo<=2)p=wk?RATES.weekend:RATES.winterWeeknight;
   else p=wk?RATES.weekend:RATES.weeknight;
-  const s=special(d);if(s)p=Math.round(p*s.mult);p=Math.round(p*0.95);
+  const s=special(d);if(s)p=Math.round(p*s.mult);p=Math.round(p*0.855);
   return p;
 }
 

@@ -24,8 +24,8 @@ export function quote({ start, end, guests, code }, prices, busy, today) {
     let base = mo === 7 || mo === 8 ? (wk ? RATES.summerWeekend : RATES.summerWeeknight)
       : mo >= 11 || mo <= 2 ? (wk ? RATES.weekend : RATES.winterWeeknight) : (wk ? RATES.weekend : RATES.weeknight);
     if (nye) base = Math.round(base * 1.5);
-    const direct = v > 0 ? Math.round(v * 0.95) : Math.round(base * 0.95);
-    const airbnb = v > 0 ? v : Math.round(direct / 0.95);
+    const direct = v > 0 ? Math.round(v * 0.855) : Math.round(base * 0.855);
+    const airbnb = v > 0 ? Math.round(v * 0.9) : Math.round(direct / 0.95);
     rooms += friend ? Math.round(airbnb * 0.8) : direct;
   }
   if (n < minN) throw new Error(`Minimum stay for these dates is ${minN} nights.`);
