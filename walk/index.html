@@ -130,6 +130,7 @@ footer .logo svg text,footer .logo svg rect,footer .logo svg>path{fill:var(--ink
 // h: opening segments, d = days (0 Sun … 6 Sat), o/c = minutes from midnight, n = note key
 const S=[
 {id:1,ll:[51.54355,-0.05389],home:1,any:1},
+{id:13,ll:[51.54356,-0.05764],name:"Popham's Bakery",h:[{d:[1,2,3,4,5,6],o:540,c:960},{d:[0],o:600,c:960}],f:["f13"]},
 {id:2,ll:[51.54266,-0.05857],name:"London Fields",any:1,f:["f2"]},
 {id:3,ll:[51.53687,-0.06155],name:"Broadway Market",street:1,h:[{d:[6],o:540,c:1020,n:"main"},{d:[0],o:600,c:1020,n:"small"}],x:"shops",f:["f3a","f3b"]},
 {id:4,ll:[51.5317,-0.06678],name:"Hackney City Farm",h:[{d:[2,3,4,5,6,0],o:600,c:990}],x:"bh",free:1,f:["f4"]},
@@ -143,7 +144,7 @@ const S=[
 {id:12,ll:[51.51789,-0.08106],name:"Liverpool Street Station",any:1,train:1}
 ];
 const R=[[51.54355,-0.05389],[51.54334,-0.0538],[51.54318,-0.0552],[51.54348,-0.05522],[51.54348,-0.05546],[51.54358,-0.05546],[51.54339,-0.05706],[51.54286,-0.05763],[51.5423,-0.05799],[51.54267,-0.05857],[51.54185,-0.05898],[51.5418,-0.05911],[51.54146,-0.05936],[51.54103,-0.05896],[51.5408,-0.05906],[51.53799,-0.06073],[51.53781,-0.06075],[51.53719,-0.06134],[51.53633,-0.06188],[51.53596,-0.06198],[51.53561,-0.06227],[51.53445,-0.06343],[51.53369,-0.06447],[51.53315,-0.06504],[51.53313,-0.06516],[51.53203,-0.06587],[51.53225,-0.0666],[51.53216,-0.06674],[51.53199,-0.06683],[51.53159,-0.06676],[51.53151,-0.06662],[51.53148,-0.06622],[51.5314,-0.06626],[51.5313,-0.06732],[51.53081,-0.06725],[51.52939,-0.06924],[51.5288,-0.07018],[51.52845,-0.07089],[51.52836,-0.07184],[51.528,-0.07179],[51.5269,-0.07115],[51.52663,-0.07223],[51.52645,-0.07245],[51.52602,-0.07214],[51.52495,-0.07176],[51.525,-0.07166],[51.52397,-0.07142],[51.52343,-0.07142],[51.52363,-0.06849],[51.52278,-0.06816],[51.52295,-0.06993],[51.52264,-0.07007],[51.52265,-0.0709],[51.52258,-0.07162],[51.52073,-0.07191],[51.52003,-0.07189],[51.52073,-0.07191],[51.52258,-0.07162],[51.52265,-0.0709],[51.52264,-0.07007],[51.52295,-0.06993],[51.52291,-0.06953],[51.52295,-0.06993],[51.52264,-0.07007],[51.52265,-0.0709],[51.52258,-0.07162],[51.52199,-0.07177],[51.52022,-0.07191],[51.51973,-0.07187],[51.51973,-0.07177],[51.51932,-0.07173],[51.5188,-0.07153],[51.51889,-0.07111],[51.5188,-0.07153],[51.5187,-0.07148],[51.51869,-0.07155],[51.51779,-0.07107],[51.51774,-0.07156],[51.51714,-0.0714],[51.51703,-0.07191],[51.51694,-0.07309],[51.51688,-0.07304],[51.51683,-0.07322],[51.51696,-0.07334],[51.51689,-0.07346],[51.5168,-0.07482],[51.5163,-0.07633],[51.51663,-0.07673],[51.51746,-0.07731],[51.51759,-0.0775],[51.51779,-0.07753],[51.51798,-0.07633],[51.51818,-0.07642],[51.51824,-0.07625],[51.51877,-0.07624],[51.51901,-0.07619],[51.51902,-0.07607],[51.52033,-0.07585],[51.52054,-0.07601],[51.52059,-0.07649],[51.52083,-0.07642],[51.52084,-0.07686],[51.52109,-0.07861],[51.51912,-0.07918],[51.51916,-0.07941],[51.5189,-0.07951],[51.51889,-0.07979],[51.51782,-0.08041],[51.51778,-0.08052],[51.51789,-0.08106]];
-const FOODN={f2:"Pub on the Park",f3a:"Climpson & Sons",f3b:"The Dove",f4:"Frizzante",f5b:"The Royal Oak",f6a:"Beigel Bake",f6b:"Sunday Upmarket",f9:"Wentworth Street"};
+const FOODN={f13:"Popham's Bakery",f2:"Pub on the Park",f3a:"Climpson & Sons",f3b:"The Dove",f4:"Frizzante",f5b:"The Royal Oak",f6a:"Beigel Bake",f6b:"Sunday Upmarket",f9:"Wentworth Street"};
 
 // ---------- text ----------
 const TX={
@@ -166,7 +167,7 @@ s9:"The market operates on Sundays. It's one of the historic East End markets, t
 s10:"An old market hall with food and clothes stalls, souvenirs and Etsy-style traders, plus upmarket shopping, pubs, restaurants etc. More posh and polished than the other markets on this route.",
 s11:"Built by the Huguenot silk-weavers who escaped persecution in France 300 years ago and settled in the area. Look out for the tall houses, elaborate doorways and huge attic windows designed to bring light into the weaving rooms.",
 s12:"Take the train straight back to London Fields from here (Weaver line, towards Cheshunt or Enfield Town).",
-f2:"The pub in the park itself.",f3a:"One of East London's original speciality coffee shops.",f3b:"Pub on Broadway Market, known for its Belgian beers.",f4:"Italian café inside the farm (its own opening hours).",f5b:"Classic Columbia Road pub.",f6a:"Famous salt-beef bagels, open 24 hours. Expect a queue.",f6b:"Big street-food hall, weekends.",f9:"Street-food stalls, Monday to Friday lunchtimes."},
+s13:"A bakery on the way to London Fields. Start the day here with coffee and a pastry.",f13:"Famous for its pastries – a good breakfast stop before you set off.",f2:"The pub in the park itself.",f3a:"One of East London's original speciality coffee shops.",f3b:"Pub on Broadway Market, known for its Belgian beers.",f4:"Italian café inside the farm (its own opening hours).",f5b:"Classic Columbia Road pub.",f6a:"Famous salt-beef bagels, open 24 hours. Expect a queue.",f6b:"Big street-food hall, weekends.",f9:"Street-food stalls, Monday to Friday lunchtimes."},
 
 es:{_:"Español",title:"El paseo de Atin por el East London",sub:"Mercados, parques, arte, arquitectura y grafitis – desde mi casa hasta Liverpool Street.",
 intro:"Lo he hecho porque quiero que mis huéspedes vean algunos de mis rincones favoritos de Hackney y de los barrios vecinos, no solo los típicos sitios turísticos. Caminando sin parar se tarda una hora a buen paso, pero hay suficiente para ver y hacer durante todo un día. ¡O más!",
@@ -187,7 +188,7 @@ s9:"El mercado abre los domingos. Es uno de los mercados históricos del East En
 s10:"Un antiguo mercado cubierto con puestos de comida y ropa, recuerdos y artesanos estilo Etsy, además de tiendas de lujo, pubs, restaurantes, etc. Más elegante y pulido que los demás mercados de esta ruta.",
 s11:"Construidas por los tejedores de seda hugonotes que huyeron de la persecución en Francia hace 300 años y se instalaron en la zona. Fíjate en las casas altas, las puertas ornamentadas y las enormes ventanas de las buhardillas, pensadas para dar luz a los talleres de tejido.",
 s12:"Desde aquí, coge el tren directo de vuelta a London Fields (línea Weaver, dirección Cheshunt o Enfield Town).",
-f2:"El pub del propio parque.",f3a:"Una de las primeras cafeterías de especialidad del East London.",f3b:"Pub en Broadway Market, conocido por sus cervezas belgas.",f4:"Café italiano dentro de la granja (con su propio horario).",f5b:"Pub clásico de Columbia Road.",f6a:"Famosos bagels de ternera salada, abierto 24 horas. Suele haber cola.",f6b:"Gran mercado de comida callejera, fines de semana.",f9:"Puestos de comida callejera, de lunes a viernes a mediodía."},
+s13:"Una panadería de camino a London Fields. Empieza el día aquí con un café y un pastel.",f13:"Famosa por sus pasteles: un buen sitio para desayunar antes de empezar.",f2:"El pub del propio parque.",f3a:"Una de las primeras cafeterías de especialidad del East London.",f3b:"Pub en Broadway Market, conocido por sus cervezas belgas.",f4:"Café italiano dentro de la granja (con su propio horario).",f5b:"Pub clásico de Columbia Road.",f6a:"Famosos bagels de ternera salada, abierto 24 horas. Suele haber cola.",f6b:"Gran mercado de comida callejera, fines de semana.",f9:"Puestos de comida callejera, de lunes a viernes a mediodía."},
 
 fr:{_:"Français",title:"La balade d'Atin dans l'East London",sub:"Marchés, parcs, art, architecture et graffitis – de chez moi jusqu'à Liverpool Street.",
 intro:"J'ai créé ce guide parce que je veux que mes hôtes découvrent quelques-uns de mes coins préférés de Hackney et des quartiers voisins – pas seulement les sites touristiques habituels. Sans s'arrêter, il faut une heure d'un bon pas, mais il y a de quoi voir et faire pour toute une journée. Voire plus !",
@@ -208,7 +209,7 @@ s9:"Le marché a lieu le dimanche. C'est l'un des marchés historiques de l'East
 s10:"Une ancienne halle avec des stands de nourriture et de vêtements, des souvenirs et des artisans façon Etsy, plus des boutiques chic, des pubs, des restaurants, etc. Plus chic et soigné que les autres marchés du parcours.",
 s11:"Construites par les tisserands de soie huguenots qui ont fui les persécutions en France il y a 300 ans et se sont installés dans le quartier. Remarquez les hautes maisons, les portes ouvragées et les immenses fenêtres de combles conçues pour éclairer les ateliers de tissage.",
 s12:"D'ici, prenez le train direct pour revenir à London Fields (Weaver line, direction Cheshunt ou Enfield Town).",
-f2:"Le pub du parc lui-même.",f3a:"L'un des premiers cafés de spécialité de l'East London.",f3b:"Pub de Broadway Market, réputé pour ses bières belges.",f4:"Café italien dans la ferme (horaires propres).",f5b:"Pub classique de Columbia Road.",f6a:"Célèbres bagels au bœuf salé, ouvert 24 h/24. Attendez-vous à faire la queue.",f6b:"Grande halle de street food, le week-end.",f9:"Stands de street food, du lundi au vendredi le midi."},
+s13:"Une boulangerie sur le chemin de London Fields. Commencez la journée ici avec un café et une viennoiserie.",f13:"Célèbre pour ses viennoiseries – une bonne halte petit-déjeuner avant de partir.",f2:"Le pub du parc lui-même.",f3a:"L'un des premiers cafés de spécialité de l'East London.",f3b:"Pub de Broadway Market, réputé pour ses bières belges.",f4:"Café italien dans la ferme (horaires propres).",f5b:"Pub classique de Columbia Road.",f6a:"Célèbres bagels au bœuf salé, ouvert 24 h/24. Attendez-vous à faire la queue.",f6b:"Grande halle de street food, le week-end.",f9:"Stands de street food, du lundi au vendredi le midi."},
 
 de:{_:"Deutsch",title:"Atins Spaziergang durch East London",sub:"Märkte, Parks, Kunst, Architektur & Graffiti – von meinem Haus bis Liverpool Street.",
 intro:"Ich habe das gemacht, weil ich meinen Gästen einige meiner Lieblingsecken in Hackney und den Nachbarvierteln zeigen möchte – nicht nur die üblichen Sehenswürdigkeiten. Ohne Pause braucht man zügig etwa eine Stunde, aber es gibt genug zu sehen und zu tun für einen ganzen Tag. Vielleicht mehr!",
@@ -229,7 +230,7 @@ s9:"Der Markt findet sonntags statt. Er ist einer der historischen Märkte des E
 s10:"Eine alte Markthalle mit Essens- und Kleidungsständen, Souvenirs und Händlern im Etsy-Stil, dazu gehobene Läden, Pubs, Restaurants usw. Schicker und gepflegter als die anderen Märkte auf dieser Route.",
 s11:"Erbaut von hugenottischen Seidenwebern, die vor 300 Jahren vor der Verfolgung in Frankreich flohen und sich hier niederließen. Achten Sie auf die hohen Häuser, die kunstvollen Eingänge und die riesigen Dachfenster, die Licht in die Webstuben bringen sollten.",
 s12:"Von hier fährt der Zug direkt zurück nach London Fields (Weaver line, Richtung Cheshunt oder Enfield Town).",
-f2:"Der Pub direkt im Park.",f3a:"Eines der ersten Specialty-Coffee-Cafés in East London.",f3b:"Pub am Broadway Market, bekannt für seine belgischen Biere.",f4:"Italienisches Café auf der Farm (eigene Öffnungszeiten).",f5b:"Klassischer Pub an der Columbia Road.",f6a:"Berühmte Salt-Beef-Bagels, rund um die Uhr geöffnet. Mit Schlange rechnen.",f6b:"Große Streetfood-Halle, am Wochenende.",f9:"Streetfood-Stände, Montag bis Freitag mittags."},
+s13:"Eine Bäckerei auf dem Weg nach London Fields. Starten Sie hier mit Kaffee und Gebäck in den Tag.",f13:"Berühmt für sein Gebäck – ein guter Frühstücksstopp vor dem Start.",f2:"Der Pub direkt im Park.",f3a:"Eines der ersten Specialty-Coffee-Cafés in East London.",f3b:"Pub am Broadway Market, bekannt für seine belgischen Biere.",f4:"Italienisches Café auf der Farm (eigene Öffnungszeiten).",f5b:"Klassischer Pub an der Columbia Road.",f6a:"Berühmte Salt-Beef-Bagels, rund um die Uhr geöffnet. Mit Schlange rechnen.",f6b:"Große Streetfood-Halle, am Wochenende.",f9:"Streetfood-Stände, Montag bis Freitag mittags."},
 
 it:{_:"Italiano",title:"La passeggiata di Atin nell'East London",sub:"Mercati, parchi, arte, architettura e graffiti – da casa mia a Liverpool Street.",
 intro:"L'ho creata perché voglio che i miei ospiti vedano alcuni dei miei angoli preferiti di Hackney e dei quartieri vicini, non solo le solite attrazioni turistiche. Senza fermarsi ci vuole un'ora a passo svelto, ma c'è abbastanza da vedere e da fare per un'intera giornata. Forse anche di più!",
@@ -250,7 +251,7 @@ s9:"Il mercato si tiene la domenica. È uno degli storici mercati dell'East End,
 s10:"Un vecchio mercato coperto con bancarelle di cibo e abbigliamento, souvenir e artigiani in stile Etsy, più negozi di lusso, pub, ristoranti ecc. Più elegante e curato degli altri mercati del percorso.",
 s11:"Costruite dai tessitori di seta ugonotti che fuggirono dalle persecuzioni in Francia 300 anni fa e si stabilirono nella zona. Osserva le case alte, i portoni elaborati e le enormi finestre dei sottotetti, pensate per dare luce ai laboratori di tessitura.",
 s12:"Da qui prendi il treno diretto per tornare a London Fields (Weaver line, direzione Cheshunt o Enfield Town).",
-f2:"Il pub dentro il parco.",f3a:"Uno dei primi caffè specialty dell'East London.",f3b:"Pub su Broadway Market, famoso per le sue birre belghe.",f4:"Caffè italiano dentro la fattoria (con orari propri).",f5b:"Pub classico di Columbia Road.",f6a:"Famosi bagel al manzo salato, aperto 24 ore su 24. Preparati alla coda.",f6b:"Grande mercato di street food, nel fine settimana.",f9:"Bancarelle di street food, dal lunedì al venerdì a pranzo."},
+s13:"Una panetteria sulla strada per London Fields. Inizia la giornata qui con un caffè e una pasta.",f13:"Famosa per le sue paste: una buona tappa per la colazione prima di partire.",f2:"Il pub dentro il parco.",f3a:"Uno dei primi caffè specialty dell'East London.",f3b:"Pub su Broadway Market, famoso per le sue birre belghe.",f4:"Caffè italiano dentro la fattoria (con orari propri).",f5b:"Pub classico di Columbia Road.",f6a:"Famosi bagel al manzo salato, aperto 24 ore su 24. Preparati alla coda.",f6b:"Grande mercato di street food, nel fine settimana.",f9:"Bancarelle di street food, dal lunedì al venerdì a pranzo."},
 
 nl:{_:"Nederlands",title:"Atins wandeling door East London",sub:"Markten, parken, kunst, architectuur & graffiti – van mijn huis naar Liverpool Street.",
 intro:"Ik heb dit gemaakt omdat ik wil dat mijn gasten een paar van mijn favoriete plekken in Hackney en de buurwijken zien – niet alleen de standaard toeristische trekpleisters. Zonder te stoppen loop je er in een stevig tempo een uur over, maar er is genoeg te zien en te doen voor een hele dag. Misschien wel meer!",
@@ -271,7 +272,7 @@ s9:"De markt is op zondag. Het is een van de historische markten van het East En
 s10:"Een oude markthal met eet- en kledingkramen, souvenirs en Etsy-achtige makers, plus chique winkels, pubs, restaurants enz. Sjieker en gelikter dan de andere markten op deze route.",
 s11:"Gebouwd door hugenootse zijdewevers die 300 jaar geleden de vervolging in Frankrijk ontvluchtten en zich hier vestigden. Let op de hoge huizen, de sierlijke deuren en de enorme zolderramen die licht in de weefkamers moesten brengen.",
 s12:"Neem hier de trein direct terug naar London Fields (Weaver line, richting Cheshunt of Enfield Town).",
-f2:"De pub in het park zelf.",f3a:"Een van de eerste specialty-koffiezaken van East London.",f3b:"Pub aan Broadway Market, bekend om zijn Belgische bieren.",f4:"Italiaans café op de boerderij (eigen openingstijden).",f5b:"Klassieke pub aan Columbia Road.",f6a:"Beroemde bagels met salt beef, 24 uur per dag open. Reken op een rij.",f6b:"Grote streetfoodhal, in het weekend.",f9:"Streetfoodkraampjes, maandag t/m vrijdag rond lunchtijd."},
+s13:"Een bakkerij op weg naar London Fields. Begin de dag hier met koffie en gebak.",f13:"Beroemd om zijn gebak – een goede ontbijtstop voor je vertrekt.",f2:"De pub in het park zelf.",f3a:"Een van de eerste specialty-koffiezaken van East London.",f3b:"Pub aan Broadway Market, bekend om zijn Belgische bieren.",f4:"Italiaans café op de boerderij (eigen openingstijden).",f5b:"Klassieke pub aan Columbia Road.",f6a:"Beroemde bagels met salt beef, 24 uur per dag open. Reken op een rij.",f6b:"Grote streetfoodhal, in het weekend.",f9:"Streetfoodkraampjes, maandag t/m vrijdag rond lunchtijd."},
 
 zh:{_:"中文",title:"Atin 的东伦敦步行路线",sub:"市集、公园、艺术、建筑与涂鸦——从我家走到利物浦街。",
 intro:"我做这个是希望我的客人能看看哈克尼及周边街区里我最喜欢的一些地方——而不只是常规的旅游景点。不停步快走大约一小时，但这里值得看、值得玩的足够你逛一整天，甚至更久！",
@@ -292,7 +293,7 @@ s9:"集市在星期日开。它是东区历史悠久的集市之一，传统上�
 s10:"一座老市场大厅，有美食和服装摊位、纪念品和 Etsy 风格的手作摊主，还有高档商店、酒吧、餐厅等。比这条路线上其他集市更高档、更精致。",
 s11:"由 300 年前逃离法国宗教迫害、定居于此的胡格诺派丝绸织工建造。留意高大的房子、精美的门廊，以及为织布间引入光线而设计的巨大阁楼窗户。",
 s12:"从这里乘火车直接回 London Fields（Weaver line，开往 Cheshunt 或 Enfield Town 方向）。",
-f2:"就在公园里的酒吧。",f3a:"东伦敦最早的精品咖啡店之一。",f3b:"Broadway Market 上的酒吧，以比利时啤酒闻名。",f4:"农场里的意大利咖啡馆（营业时间另计）。",f5b:"Columbia Road 上的经典酒吧。",f6a:"著名的咸牛肉贝果，24 小时营业。通常要排队。",f6b:"大型街头美食大厅，周末开放。",f9:"街头小吃摊，周一至周五午餐时间。"},
+s13:"去 London Fields 路上的面包店。在这里喝杯咖啡、吃块糕点开始新的一天。",f13:"以糕点闻名——出发前吃早餐的好地方。",f2:"就在公园里的酒吧。",f3a:"东伦敦最早的精品咖啡店之一。",f3b:"Broadway Market 上的酒吧，以比利时啤酒闻名。",f4:"农场里的意大利咖啡馆（营业时间另计）。",f5b:"Columbia Road 上的经典酒吧。",f6a:"著名的咸牛肉贝果，24 小时营业。通常要排队。",f6b:"大型街头美食大厅，周末开放。",f9:"街头小吃摊，周一至周五午餐时间。"},
 
 ja:{_:"日本語",title:"Atinのイーストロンドン散歩",sub:"マーケット、公園、アート、建築、グラフィティ――我が家からリバプール・ストリートまで。",
 intro:"お客さんに、定番の観光地だけでなく、ハックニーとその周辺で私が好きな場所をいくつか見てほしくて作りました。止まらずに早足で歩けば1時間ほどですが、見どころややることは丸一日分――それ以上かもしれません！",
@@ -313,7 +314,7 @@ s9:"マーケットは日曜日。イーストエンドの歴史あるマーケ�
 s10:"古いマーケットホールに食べ物や服の屋台、お土産、Etsy風の作り手が並び、高級店やパブ、レストランなども。このルートの他のマーケットより上品で洗練されています。",
 s11:"300年前にフランスでの迫害を逃れてこの地に住み着いたユグノーの絹織物職人が建てた街並み。背の高い家、凝った玄関、そして織物部屋に光を入れるための大きな屋根裏の窓に注目してください。",
 s12:"ここから電車で London Fields まで直接戻れます（Weaver line、Cheshunt または Enfield Town 行き）。",
-f2:"公園の中にあるパブ。",f3a:"イーストロンドンのスペシャルティコーヒーの先駆け。",f3b:"Broadway Market のパブ。ベルギービールで有名。",f4:"ファーム内のイタリアンカフェ（営業時間は別）。",f5b:"Columbia Road の昔ながらのパブ。",f6a:"有名なソルトビーフ・ベーグル。24時間営業。行列覚悟で。",f6b:"週末の大きなストリートフードホール。",f9:"屋台料理、月〜金のランチタイム。"}
+s13:"London Fields へ行く途中のベーカリー。コーヒーとペストリーで一日を始めましょう。",f13:"ペストリーで有名――出発前の朝食にぴったり。",f2:"公園の中にあるパブ。",f3a:"イーストロンドンのスペシャルティコーヒーの先駆け。",f3b:"Broadway Market のパブ。ベルギービールで有名。",f4:"ファーム内のイタリアンカフェ（営業時間は別）。",f5b:"Columbia Road の昔ながらのパブ。",f6a:"有名なソルトビーフ・ベーグル。24時間営業。行列覚悟で。",f6b:"週末の大きなストリートフードホール。",f9:"屋台料理、月〜金のランチタイム。"}
 };
 
 // ---------- helpers ----------
@@ -330,6 +331,7 @@ function londonNow(){const p={};for(const x of new Intl.DateTimeFormat('en-GB',{
 const hav=(a,b)=>{const r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
 const walkMin=(a,b)=>Math.max(1,Math.round(hav(a,b)*1.3/80));
 const nameOf=s=>s.home?t('n1'):s.name;
+S.forEach((x,i)=>x.n=i+1);
 let km=0;for(let i=1;i<R.length;i++)km+=hav(R[i-1],R[i]);km=(km/1000).toFixed(1);
 
 function groupDays(ds){const o=[1,2,3,4,5,6,0].filter(d=>ds.includes(d));if(o.length===7)return'';const runs=[];let a=null,p=null;const idx=d=>(d+6)%7;for(const d of o){if(p!==null&&idx(d)===idx(p)+1){p=d;continue}if(a!==null)runs.push([a,p]);a=p=d}runs.push([a,p]);return runs.map(([x,y])=>x===y?dayName(x):dayName(x)+'–'+dayName(y)).join(', ')}
@@ -364,7 +366,7 @@ L.polyline(R,{color:'#a8432c',weight:3,opacity:.5}).addTo(map);
 const bounds=L.latLngBounds(S.map(s=>s.ll));
 map.fitBounds(bounds,{padding:[24,24]});
 const marks={};
-for(const s of S){marks[s.id]=L.marker(s.ll,{title:String(s.id),keyboard:true}).addTo(map).on('click',()=>pick(s.id,true))}
+for(const s of S){marks[s.id]=L.marker(s.ll,{title:String(s.n),keyboard:true}).addTo(map).on('click',()=>pick(s.id,true))}
 let me=null;
 
 // ---------- render ----------
@@ -388,12 +390,12 @@ function render(){
   const extra=[s.x&&t(s.x),s.free&&t('free')].filter(Boolean).map(esc).join(' ');
   const food=s.f?`<div class="food"><h3>${esc(t('food'))}</h3>${s.f.map(k=>`<div><b>${esc(FOODN[k])}</b> – ${esc(t(k))}</div>`).join('')}</div>`:'';
   return `<li class="stop${s.home?' home':''}${sel===s.id?' sel':''}" id="stop-${s.id}">
-  <div class="sh"><span class="num">${s.home?'⌂':s.id}</span><div><h2>${esc(nameOf(s))}</h2><span class="st ${st.c}">${esc(st.x)}</span></div></div>
+  <div class="sh"><span class="num">${s.home?'⌂':s.n}</span><div><h2>${esc(nameOf(s))}</h2><span class="st ${st.c}">${esc(st.x)}</span></div></div>
   <p>${esc(t('s'+s.id))}</p>${hrs}${extra?`<p class="hrs">${extra}</p>`:''}${food}
   <div class="acts"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.ll[0]},${s.ll[1]}&travelmode=walking" target="_blank" rel="noopener">${esc(t('dir'))}</a><button type="button" data-show="${s.id}">${esc(t('showmap'))}</button></div>
-  ${nx?`<p class="leg">↓ ${esc(t('walk',{m:walkMin(s.ll,nx.ll),n:nx.id}))}</p>`:''}</li>`}).join('');
+  ${nx?`<p class="leg">↓ ${esc(t('walk',{m:walkMin(s.ll,nx.ll),n:nx.n}))}</p>`:''}</li>`}).join('');
  // markers
- for(const s of S){const st=status(s,day,now);marks[s.id].setIcon(L.divIcon({className:'',html:`<div class="pin${s.home?' home':''}${st.open?'':' off'}${sel===s.id?' sel':''}">${s.home?'⌂':s.id}</div>`,iconSize:[30,30],iconAnchor:[15,15]}))}
+ for(const s of S){const st=status(s,day,now);marks[s.id].setIcon(L.divIcon({className:'',html:`<div class="pin${s.home?' home':''}${st.open?'':' off'}${sel===s.id?' sel':''}">${s.home?'⌂':s.n}</div>`,iconSize:[30,30],iconAnchor:[15,15]}))}
  if(me)me.setPopupContent(t('here'));
  near();
 }
@@ -406,7 +408,7 @@ $('#fit').addEventListener('click',()=>map.fitBounds(bounds,{padding:[24,24]}));
 function near(){
  const box=$('#near');if(!meLL){box.style.display='none';return}
  let best=null,bd=1e12;for(const s of S){const d=hav(meLL,s.ll);if(d<bd){bd=d;best=s}}
- box.style.display='block';box.textContent=t('nearest',{n:best.id,name:nameOf(best),m:Math.max(1,Math.round(bd*1.3/80))});
+ box.style.display='block';box.textContent=t('nearest',{n:best.n,name:nameOf(best),m:Math.max(1,Math.round(bd*1.3/80))});
 }
 let watching=false;
 $('#loc').addEventListener('click',()=>{
