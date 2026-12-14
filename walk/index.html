@@ -170,7 +170,7 @@ const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStar
 function londonNow(){const p={};for(const x of new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()))p[x.type]=x.value;return{d:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),m:+p.hour*60+ +p.minute}}
 const hav=(a,b)=>{const r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
 const walkMin=(a,b)=>Math.max(1,Math.round(hav(a,b)*1.3/80));
-const nameOf=s=>s.home?t('n1'):s.name;
+const nameOf=s=>s.home?t('n1'):s.nk?t(s.nk):s.name;
 S.forEach((x,i)=>x.n=i+1);
 let km=0;for(let i=1;i<R.length;i++)km+=hav(R[i-1],R[i]);km=(km/1000).toFixed(1);
 
