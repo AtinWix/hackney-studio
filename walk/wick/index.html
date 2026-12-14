@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atin's Hackney Wick Walk</title>
+<meta name="description" content="Atin's own walk from Hackney through Victoria Park and along the Hertford Union Canal to Hackney Wick – street art, canal and brewery, with map and opening times.">
+<meta name="theme-color" content="#a8432c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Work+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f4,#141a17);--ink:light-dark(#1d1a17,#efe9e1);--mute:light-dark(#6b625a,#a9a196);--brick:#a8432c;--green:light-dark(#1f3d33,#2c5446);--card:light-dark(#fff,#1d2420);--line:light-dark(#e6ddd2,#2f3833);--live:#1f8a4c;--off:light-dark(#8a8179,#7d776f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+a{color:var(--brick)}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--green);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 14px}
+.top{max-width:1240px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:13px;line-height:1.1}
+.logo svg{height:34px;width:auto}
+#lang{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:8px 10px;min-height:44px;font-size:16px;color:#fff}
+#lang option{color:#1d1a17}
+.head{max-width:1240px;margin:12px auto 0}
+.head h1{font-size:clamp(28px,5vw,46px)}
+.head p{margin:.35em 0 0;opacity:.88;max-width:62ch}
+.other{display:inline-block;margin-top:10px;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;line-height:44px}
+.book{max-width:1240px;margin:0 auto;padding:0 16px 20px}
+.book>div{background:var(--brick);color:#fff;border-radius:16px;padding:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.book h2{font-size:22px;margin:0 0 .2em}.book p{margin:0}
+.book .bb{display:flex;flex-wrap:wrap;gap:8px}
+.book a,.book button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid #fff;cursor:pointer}
+.book a{background:#fff;color:var(--brick)}.book button{background:none;color:#fff}
+</style>
+<header>
+<div class="top">
+<a class="logo" href="#" aria-label="made by Atin">
+<svg viewBox="0 0 96 40" aria-hidden="true"><text x="0" y="31" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="32" fill="#fff">A</text><rect x="25" y="18" width="10" height="4" rx="2" fill="#fff"/><g fill="none" stroke="#fff" stroke-width="2.4"><path d="M44 12v20c0 3 6 5 14 5s14-2 14-5V12"/><ellipse cx="58" cy="12" rx="14" ry="4.5"/><path d="M44 19c0 3 6 5 14 5s14-2 14-5M44 25c0 3 6 5 14 5s14-2 14-5" stroke-width="1.4" opacity=".7"/></g><path d="M66 9c6-9 16-9 22-3-6-1-13 2-17 8z" fill="#fff"/></svg>
+<span>made by<br><b>Atin</b></span></a>
+<label><span hidden>Language</span><select id="lang" aria-label="Language"></select></label>
+</div>
+<div class="head"><h1 id="t-title">Atin's Hackney Wick Walk</h1><p id="t-sub"></p><a class="other" id="other" href="../"></a></div>
+</header>
+
+<style>
+.days{position:sticky;top:0;z-index:500;background:var(--bg);border-bottom:1px solid var(--line)}
+.days .in{max-width:1240px;margin:auto;padding:8px 16px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.days button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer;font-weight:500}
+.days button[aria-pressed=true]{background:var(--brick);border-color:var(--brick);color:#fff}
+.tip{max-width:1240px;margin:auto;padding:10px 16px 0;font-size:15px}
+.tip b{color:var(--brick)}
+</style>
+<nav class="days" aria-label="Day"><div class="in" id="days"></div></nav>
+<p class="tip" id="tip"></p>
+
+<style>
+.wrap{max-width:1240px;margin:auto;padding:12px 16px 24px;display:grid;gap:16px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.mapbox{position:sticky;top:64px}}
+.mapbox{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+#map{height:min(52vh,560px);min-height:300px}
+@media(min-width:900px){#map{height:calc(100vh - 90px)}}
+.mbtn{position:absolute;z-index:600;right:10px;bottom:10px;display:flex;gap:8px}
+.mbtn button{border:0;border-radius:999px;padding:0 16px;min-height:44px;background:var(--brick);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+.mbtn button.alt{background:var(--card);color:var(--ink)}
+#near{position:absolute;z-index:600;left:10px;right:10px;top:10px;background:var(--card);border-radius:12px;padding:8px 12px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.2);display:none}
+.pin{width:30px;height:30px;border-radius:50%;background:var(--brick);color:#fff;font:600 14px/26px "Work Sans",sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pin.off{background:#8a8179}
+.pin.home{background:var(--green)}
+.pin.sel{transform:scale(1.25);outline:3px solid #ffd34d}
+.me{width:18px;height:18px;border-radius:50%;background:#2a7de1;border:3px solid #fff;box-shadow:0 0 0 6px rgba(42,125,225,.25)}
+.leaflet-container{font:inherit}
+</style>
+<main class="wrap">
+<div class="mapbox"><div id="map" role="application" aria-label="Map"></div><div id="near" aria-live="polite"></div>
+<div class="mbtn"><button class="alt" id="fit" type="button"></button><button id="loc" type="button"></button></div></div>
+
+<style>
+.list{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.intro{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px}
+.intro p{margin:0 0 .5em}.intro p:last-child{margin:0;color:var(--mute)}
+.stop{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;scroll-margin-top:70px}
+.stop.sel{border-color:var(--brick);box-shadow:0 0 0 2px var(--brick)}
+.sh{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--brick);color:#fff;display:grid;place-items:center;font-weight:600}
+.stop.home .num{background:var(--green)}
+.stop h2{font-size:21px}
+.st{display:inline-block;margin-top:6px;font-size:14px;font-weight:600;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--live) 14%,transparent);color:var(--live)}
+.st.later{color:var(--brick);background:color-mix(in srgb,var(--brick) 12%,transparent)}
+.st.off{color:var(--off);background:color-mix(in srgb,var(--off) 15%,transparent)}
+.st.part{color:#b07a12;background:color-mix(in srgb,#e0a21b 16%,transparent)}
+.stop p{margin:.6em 0}
+.hrs{font-size:14px;color:var(--mute);margin:.4em 0;padding:0;list-style:none}
+.hrs li.today{color:var(--ink);font-weight:600}
+.food{margin:.7em 0 .2em;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--brick) 7%,transparent);font-size:15px}
+.food h3{font:600 13px/1.3 "Work Sans",sans-serif;color:var(--brick);margin-bottom:4px}
+.food div{margin:2px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acts a,.acts button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;text-decoration:none;color:var(--ink);font-weight:500;cursor:pointer}
+.acts a{background:var(--brick);border-color:var(--brick);color:#fff}
+.leg{font-size:14px;color:var(--mute);margin:6px 0 0 48px}
+</style>
+<section aria-label="Stops">
+<div class="intro"><p id="t-intro"></p><p id="t-total"></p></div>
+<ol class="list" id="list" style="margin-top:12px"></ol>
+</section>
+</main>
+
+<style>
+.home-card{max-width:1240px;margin:0 auto;padding:0 16px 20px}
+.home-card div{background:var(--green);color:#fff;border-radius:16px;padding:18px}
+.home-card h2{font-size:24px;margin-bottom:.3em}
+.home-card p{margin:.4em 0}
+.good{margin-top:12px;font-size:15px;opacity:.9}
+footer{max-width:1240px;margin:auto;padding:8px 16px 32px;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+footer .logo{color:var(--ink)}
+footer .logo svg text,footer .logo svg rect,footer .logo svg>path{fill:var(--ink)}footer .logo svg g{stroke:var(--ink)}
+</style>
+<section class="home-card"><div><h2 id="t-home-h"></h2><p id="t-home"></p><p class="good" id="t-good"></p></div></section>
+<section class="book"><div><div><h2 id="t-bookh"></h2><p id="t-book"></p></div><div class="bb"><a id="t-bookbtn" href="https://studio.atin.co.uk/" target="_blank" rel="noopener"></a><button type="button" id="share"></button></div></div></section>
+<footer><span id="t-install"></span><span>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></span><a class="logo" href="#" aria-label="made by Atin"></a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+// ---------- data ----------
+// h: opening segments, d = days (0 Sun … 6 Sat), o/c = minutes from midnight, n = note key
+const S=[
+{id:1,ll:[51.54355,-0.05389],home:1,any:1},
+{id:2,ll:[51.53366,-0.04588],name:"Victoria Park – lake and Chinese pagoda",any:1,sx:"parkopen",f:["f2"]},
+{id:3,ll:[51.53677,-0.03975],name:"Burdett-Coutts Memorial Fountain",any:1,sx:"parkopen"},
+{id:4,ll:[51.53539,-0.03571],name:"Hertford Union Canal",any:1},
+{id:5,ll:[51.54187,-0.02969],name:"London Bridge alcoves",any:1,sx:"parkopen"},
+{id:6,ll:[51.54069,-0.02434],name:"Graffiti walls on the canal",any:1},
+{id:7,ll:[51.53859,-0.0231],name:"Fish Island street art – Smeed Road & Bream Street",any:1},
+{id:8,ll:[51.54299,-0.02208],name:"Crate Brewery & Pizzeria",h:[{d:[0,1,2,3,4],o:720,c:1380},{d:[5,6],o:720,c:1500}]},
+{id:9,ll:[51.5433,-0.02403],name:"Hackney Wick Station",any:1,train:1}
+];
+const R=[[51.54354,-0.05394],[51.54328,-0.05386],[51.54348,-0.05226],[51.54259,-0.05204],[51.54257,-0.05199],[51.54056,-0.05131],[51.53881,-0.05016],[51.53882,-0.05008],[51.53876,-0.05003],[51.53876,-0.04994],[51.53861,-0.04995],[51.53738,-0.0491],[51.53732,-0.04908],[51.53728,-0.04919],[51.53596,-0.04853],[51.53586,-0.04858],[51.53562,-0.04798],[51.53553,-0.04732],[51.53506,-0.0477],[51.53502,-0.04759],[51.53401,-0.04855],[51.53351,-0.04709],[51.53377,-0.04685],[51.53383,-0.04649],[51.53379,-0.04603],[51.5337,-0.04602],[51.53366,-0.04588],[51.5337,-0.04602],[51.53428,-0.04603],[51.53428,-0.04571],[51.53421,-0.04557],[51.53416,-0.04523],[51.53436,-0.04374],[51.53417,-0.04292],[51.53392,-0.0426],[51.5334,-0.04277],[51.53396,-0.04254],[51.5346,-0.04332],[51.53489,-0.04358],[51.53599,-0.04408],[51.53642,-0.04354],[51.53673,-0.04286],[51.53679,-0.04036],[51.53674,-0.03996],[51.53678,-0.03984],[51.53673,-0.03962],[51.53682,-0.03924],[51.53694,-0.03916],[51.53663,-0.03802],[51.5364,-0.03662],[51.53623,-0.03471],[51.53631,-0.03457],[51.53606,-0.0343],[51.53539,-0.03571],[51.53595,-0.03454],[51.53597,-0.03431],[51.53609,-0.03418],[51.53798,-0.03019],[51.5383,-0.02934],[51.5384,-0.02926],[51.5387,-0.02862],[51.53813,-0.02974],[51.53832,-0.02942],[51.53884,-0.02978],[51.54013,-0.02908],[51.54053,-0.02897],[51.54099,-0.02907],[51.54131,-0.02924],[51.54187,-0.02969],[51.54131,-0.02924],[51.54068,-0.02898],[51.54031,-0.02901],[51.53998,-0.02915],[51.53988,-0.02857],[51.53979,-0.02847],[51.53962,-0.02755],[51.53946,-0.02736],[51.53948,-0.0273],[51.5394,-0.02721],[51.54069,-0.02434],[51.54086,-0.02408],[51.54145,-0.02288],[51.54159,-0.02294],[51.54113,-0.02261],[51.54074,-0.02207],[51.54069,-0.02198],[51.54072,-0.02191],[51.54004,-0.02113],[51.53979,-0.02166],[51.53972,-0.0216],[51.53956,-0.02162],[51.53925,-0.02174],[51.53859,-0.0231],[51.53925,-0.02174],[51.53943,-0.02164],[51.5396,-0.02017],[51.5397,-0.02017],[51.5397,-0.0204],[51.54057,-0.02033],[51.54155,-0.02061],[51.54281,-0.02145],[51.54275,-0.02183],[51.54283,-0.02187],[51.54282,-0.02193],[51.54309,-0.02202],[51.54301,-0.02374],[51.54307,-0.02392],[51.5433,-0.02403]];
+const FOODN={f2:"Pavilion Café"};
+
+// ---------- text ----------
+const TX={"en": {"_": "English", "title": "Atin's Hackney Wick Walk", "sub": "Through Victoria Park and along the canal to Hackney Wick – from my house.", "intro": "A gentler, flat walk: through Victoria Park, along the Hertford Union Canal and on to Hackney Wick, with graffiti and street art on the way. Allow a few hours with stops – and start in the morning, as the park closes at dusk.", "total": "Whole route: about {km} km.", "today": "Today", "anytime": "Open any time", "onnow": "On now – until {t}", "opens": "Opens at {t} today", "done": "Finished for today", "notday": "Not on this day", "next": "next: {d}", "streetok": "Market not on – the street is still worth walking", "ondays": "On this day", "dir": "Directions", "showmap": "Show on map", "locate": "Where am I?", "fit": "Whole route", "here": "You are here", "food": "Food & coffee – Atin's picks", "homeh": "Getting home", "walk": "{m} min walk to stop {n}", "free": "Free entry", "nearest": "Nearest: stop {n}, {name} – about {m} min walk", "locfail": "Couldn't get your location. Check location is allowed for this page.", "install": "Tip: add this page to your home screen – it then works offline too.", "tipsun": "The park closes at dusk – early in winter. Start in the morning, and leave the canal towpath before it gets dark.", "tipsat": "The park closes at dusk – early in winter. Start in the morning, and leave the canal towpath before it gets dark.", "tipmon": "The park closes at dusk – early in winter. Start in the morning, and leave the canal towpath before it gets dark.", "tiptue": "The park closes at dusk – early in winter. Start in the morning, and leave the canal towpath before it gets dark.", "tipwk": "The park closes at dusk – early in winter. Start in the morning, and leave the canal towpath before it gets dark.", "xmas": "Good to know: opening times change on bank holidays and over Christmas and New Year – check before you go.", "home": "From Hackney Wick station take the Mildmay line (Overground) westbound – not towards Stratford. It's two stops: Homerton, then Hackney Central. From Hackney Central it's a short walk home.", "main": "main market", "small": "smaller market", "shops": "Cafés and shops open every day.", "upm": "Upmarket only", "antq": "antiques market", "tours": "Free tours Fri & Sun 11:15.", "bh": "Closed Mondays, except bank holidays.", "wkday": "smaller market & street food", "n1": "My house", "bookh": "Liked staying here?", "book": "Tell your friends – they can book my studio direct.", "bookbtn": "Book Atin's Place", "share": "Share this walk", "copied": "Link copied", "other": "Another walk: Liverpool Street – markets →", "s1": "Start here. Victoria Park is about 15 minutes' walk east.", "s2": "Victoria Park was London's first park for the people, designed in 1841. The big boating lake in the west has a Chinese pagoda on an island. You can hire a rowing boat. Free, open 7am to dusk.", "f2": "Café by the lake, known for its cakes and home-baked bread.", "s3": "A Victorian fountain, one of the park's listed heritage features.", "s4": "Follow the Hertford Union Canal (also called Duckett's Cut) along the south edge of the park towards Hackney Wick. Flat and easy. Give pedestrians priority and watch out for cyclists.", "s5": "Two stone alcoves from the old London Bridge, put here in 1860 near the war memorial. A short detour from the towpath.", "s6": "The canal walls here are an ever-changing outdoor gallery of graffiti and street art.", "s7": "More street art around Fish Island – look especially at Smeed Road and Bream Street. The whole area is full of artists' studios.", "s8": "One of the first breweries in Hackney Wick, open since 2012, right on the river. Pizza and their own beer, with a big canalside terrace.", "s9": "Hackney Wick station is just up the road.", "parkopen": "Park open 7am until dusk"}, "es": {"_": "Español", "title": "El paseo de Atin a Hackney Wick", "sub": "Por Victoria Park y a lo largo del canal hasta Hackney Wick – desde mi casa.", "intro": "Un paseo más tranquilo y llano: por Victoria Park, a lo largo del Hertford Union Canal y hasta Hackney Wick, con grafitis y arte urbano por el camino. Calcula unas horas con paradas – y sal por la mañana, porque el parque cierra al anochecer.", "total": "Ruta completa: unos {km} km.", "today": "Hoy", "anytime": "Abierto siempre", "onnow": "Abierto ahora – hasta las {t}", "opens": "Abre hoy a las {t}", "done": "Terminado por hoy", "notday": "No hay este día", "next": "próximo: {d}", "streetok": "No hay mercado, pero la calle merece el paseo", "ondays": "Este día", "dir": "Cómo llegar", "showmap": "Ver en el mapa", "locate": "¿Dónde estoy?", "fit": "Toda la ruta", "here": "Estás aquí", "food": "Comida y café – recomendaciones de Atin", "homeh": "Volver a casa", "walk": "{m} min a pie hasta la parada {n}", "free": "Entrada gratuita", "nearest": "Más cerca: parada {n}, {name} – unos {m} min a pie", "locfail": "No se pudo obtener tu ubicación. Comprueba que esta página tenga permiso.", "install": "Consejo: añade esta página a la pantalla de inicio y funcionará también sin conexión.", "tipsun": "El parque cierra al anochecer, que en invierno es pronto. Sal por la mañana y deja el camino del canal antes de que oscurezca.", "tipsat": "El parque cierra al anochecer, que en invierno es pronto. Sal por la mañana y deja el camino del canal antes de que oscurezca.", "tipmon": "El parque cierra al anochecer, que en invierno es pronto. Sal por la mañana y deja el camino del canal antes de que oscurezca.", "tiptue": "El parque cierra al anochecer, que en invierno es pronto. Sal por la mañana y deja el camino del canal antes de que oscurezca.", "tipwk": "El parque cierra al anochecer, que en invierno es pronto. Sal por la mañana y deja el camino del canal antes de que oscurezca.", "xmas": "Conviene saber: los horarios cambian los días festivos y en Navidad y Año Nuevo; compruébalos antes de ir.", "home": "Desde la estación de Hackney Wick coge la línea Mildmay (Overground) hacia el oeste, no hacia Stratford. Son dos paradas: Homerton y Hackney Central. Desde Hackney Central hay un corto paseo a casa.", "main": "mercado principal", "small": "mercado más pequeño", "shops": "Cafés y tiendas abiertos todos los días.", "upm": "solo Upmarket", "antq": "mercado de antigüedades", "tours": "Visitas guiadas gratis vie. y dom. a las 11:15.", "bh": "Cerrado los lunes, salvo festivos.", "wkday": "mercado pequeño y comida callejera", "n1": "Mi casa", "bookh": "¿Te ha gustado alojarte aquí?", "book": "Cuéntaselo a tus amigos: pueden reservar mi estudio directamente.", "bookbtn": "Reservar Atin's Place", "share": "Compartir este paseo", "copied": "Enlace copiado", "other": "Otro paseo: Liverpool Street – mercados →", "s1": "Aquí empieza el paseo. Victoria Park está a unos 15 minutos a pie hacia el este.", "s2": "Victoria Park fue el primer parque de Londres pensado para el pueblo, diseñado en 1841. El gran lago de barcas del oeste tiene una pagoda china en una isla. Se puede alquilar una barca de remos. Gratis, abierto de 7:00 al anochecer.", "f2": "Café junto al lago, conocido por sus pasteles y su pan casero.", "s3": "Una fuente victoriana, uno de los elementos históricos protegidos del parque.", "s4": "Sigue el Hertford Union Canal (también llamado Duckett's Cut) por el borde sur del parque hacia Hackney Wick. Llano y fácil. Da prioridad a los peatones y cuidado con las bicicletas.", "s5": "Dos hornacinas de piedra del antiguo London Bridge, colocadas aquí en 1860 junto al monumento a los caídos. Un pequeño desvío desde el camino del canal.", "s6": "Los muros del canal son aquí una galería al aire libre, siempre cambiante, de grafitis y arte urbano.", "s7": "Más arte urbano por Fish Island – fíjate sobre todo en Smeed Road y Bream Street. Toda la zona está llena de estudios de artistas.", "s8": "Una de las primeras cervecerías de Hackney Wick, abierta desde 2012, junto al río. Pizza y cerveza propia, con una gran terraza junto al canal.", "s9": "La estación de Hackney Wick está a un paso.", "parkopen": "Parque abierto de 7:00 al anochecer"}, "fr": {"_": "Français", "title": "La balade d'Atin à Hackney Wick", "sub": "Par Victoria Park puis le long du canal jusqu'à Hackney Wick – depuis chez moi.", "intro": "Une balade plus tranquille et plate : par Victoria Park, le long du Hertford Union Canal, jusqu'à Hackney Wick, avec graffitis et street art en chemin. Comptez quelques heures avec les pauses – et partez le matin, car le parc ferme à la tombée de la nuit.", "total": "Parcours complet : environ {km} km.", "today": "Aujourd'hui", "anytime": "Ouvert à toute heure", "onnow": "Ouvert maintenant – jusqu'à {t}", "opens": "Ouvre aujourd'hui à {t}", "done": "Terminé pour aujourd'hui", "notday": "Pas ce jour-là", "next": "prochain : {d}", "streetok": "Pas de marché, mais la rue vaut la promenade", "ondays": "Ce jour-là", "dir": "Itinéraire", "showmap": "Voir sur la carte", "locate": "Où suis-je ?", "fit": "Tout le parcours", "here": "Vous êtes ici", "food": "Manger et boire un café – les adresses d'Atin", "homeh": "Rentrer", "walk": "{m} min à pied jusqu'à l'étape {n}", "free": "Entrée gratuite", "nearest": "Le plus proche : étape {n}, {name} – environ {m} min à pied", "locfail": "Impossible d'obtenir votre position. Vérifiez que cette page y est autorisée.", "install": "Astuce : ajoutez cette page à votre écran d'accueil – elle fonctionnera aussi hors ligne.", "tipsun": "Le parc ferme à la tombée de la nuit, tôt en hiver. Partez le matin et quittez le chemin de halage avant la nuit.", "tipsat": "Le parc ferme à la tombée de la nuit, tôt en hiver. Partez le matin et quittez le chemin de halage avant la nuit.", "tipmon": "Le parc ferme à la tombée de la nuit, tôt en hiver. Partez le matin et quittez le chemin de halage avant la nuit.", "tiptue": "Le parc ferme à la tombée de la nuit, tôt en hiver. Partez le matin et quittez le chemin de halage avant la nuit.", "tipwk": "Le parc ferme à la tombée de la nuit, tôt en hiver. Partez le matin et quittez le chemin de halage avant la nuit.", "xmas": "Bon à savoir : les horaires changent les jours fériés et pendant Noël et le Nouvel An – vérifiez avant d'y aller.", "home": "À la gare de Hackney Wick, prenez la Mildmay line (Overground) vers l'ouest, pas vers Stratford. Deux arrêts : Homerton puis Hackney Central. De Hackney Central, la maison est à quelques minutes à pied.", "main": "grand marché", "small": "marché plus petit", "shops": "Cafés et boutiques ouverts tous les jours.", "upm": "Upmarket seulement", "antq": "marché d'antiquités", "tours": "Visites guidées gratuites ven. et dim. à 11 h 15.", "bh": "Fermé le lundi, sauf jours fériés.", "wkday": "petit marché et street food", "n1": "Ma maison", "bookh": "Vous avez aimé votre séjour ?", "book": "Parlez-en à vos amis : ils peuvent réserver mon studio en direct.", "bookbtn": "Réserver Atin's Place", "share": "Partager cette balade", "copied": "Lien copié", "other": "Une autre balade : Liverpool Street – marchés →", "s1": "Le départ est ici. Victoria Park est à environ 15 minutes à pied vers l'est.", "s2": "Victoria Park a été le premier parc de Londres pensé pour le peuple, dessiné en 1841. Le grand lac de canotage à l'ouest a une pagode chinoise sur une île. On peut louer une barque. Gratuit, ouvert de 7 h à la tombée de la nuit.", "f2": "Café au bord du lac, réputé pour ses gâteaux et son pain maison.", "s3": "Une fontaine victorienne, l'un des éléments classés du patrimoine du parc.", "s4": "Suivez le Hertford Union Canal (aussi appelé Duckett's Cut) le long du bord sud du parc vers Hackney Wick. Plat et facile. Laissez la priorité aux piétons et attention aux vélos.", "s5": "Deux alcôves en pierre de l'ancien London Bridge, installées ici en 1860 près du monument aux morts. Un petit détour depuis le chemin de halage.", "s6": "Les murs du canal forment ici une galerie en plein air, toujours changeante, de graffitis et de street art.", "s7": "Encore du street art autour de Fish Island – regardez surtout Smeed Road et Bream Street. Tout le quartier est plein d'ateliers d'artistes.", "s8": "L'une des premières brasseries de Hackney Wick, ouverte depuis 2012, au bord de la rivière. Pizzas et bière maison, avec une grande terrasse au bord du canal.", "s9": "La gare de Hackney Wick est tout près.", "parkopen": "Parc ouvert de 7 h à la tombée de la nuit"}, "de": {"_": "Deutsch", "title": "Atins Spaziergang nach Hackney Wick", "sub": "Durch den Victoria Park und am Kanal entlang nach Hackney Wick – von meinem Haus aus.", "intro": "Ein ruhigerer, flacher Spaziergang: durch den Victoria Park, am Hertford Union Canal entlang bis Hackney Wick, mit Graffiti und Street Art unterwegs. Mit Pausen ein paar Stunden einplanen – und morgens starten, denn der Park schließt bei Einbruch der Dunkelheit.", "total": "Ganze Strecke: etwa {km} km.", "today": "Heute", "anytime": "Jederzeit offen", "onnow": "Jetzt geöffnet – bis {t}", "opens": "Öffnet heute um {t}", "done": "Für heute vorbei", "notday": "An diesem Tag nicht", "next": "nächster: {d}", "streetok": "Kein Markt – die Straße lohnt sich trotzdem", "ondays": "An diesem Tag", "dir": "Route", "showmap": "Auf der Karte", "locate": "Wo bin ich?", "fit": "Ganze Strecke", "here": "Sie sind hier", "food": "Essen & Kaffee – Atins Tipps", "homeh": "Zurück nach Hause", "walk": "{m} Min. zu Fuß bis Station {n}", "free": "Eintritt frei", "nearest": "Am nächsten: Station {n}, {name} – etwa {m} Min. zu Fuß", "locfail": "Standort nicht verfügbar. Prüfen Sie, ob diese Seite darauf zugreifen darf.", "install": "Tipp: Seite zum Startbildschirm hinzufügen – dann funktioniert sie auch offline.", "tipsun": "Der Park schließt bei Einbruch der Dunkelheit, im Winter früh. Morgens starten und den Kanalweg vor der Dunkelheit verlassen.", "tipsat": "Der Park schließt bei Einbruch der Dunkelheit, im Winter früh. Morgens starten und den Kanalweg vor der Dunkelheit verlassen.", "tipmon": "Der Park schließt bei Einbruch der Dunkelheit, im Winter früh. Morgens starten und den Kanalweg vor der Dunkelheit verlassen.", "tiptue": "Der Park schließt bei Einbruch der Dunkelheit, im Winter früh. Morgens starten und den Kanalweg vor der Dunkelheit verlassen.", "tipwk": "Der Park schließt bei Einbruch der Dunkelheit, im Winter früh. Morgens starten und den Kanalweg vor der Dunkelheit verlassen.", "xmas": "Gut zu wissen: An Feiertagen und über Weihnachten und Neujahr ändern sich die Öffnungszeiten – vorher nachsehen.", "home": "Vom Bahnhof Hackney Wick mit der Mildmay line (Overground) Richtung Westen fahren – nicht Richtung Stratford. Zwei Stationen: Homerton, dann Hackney Central. Von Hackney Central ist es ein kurzer Fußweg nach Hause.", "main": "Hauptmarkt", "small": "kleinerer Markt", "shops": "Cafés und Läden täglich geöffnet.", "upm": "nur Upmarket", "antq": "Antikmarkt", "tours": "Kostenlose Führungen Fr. & So. 11:15.", "bh": "Montags geschlossen, außer an Feiertagen.", "wkday": "kleiner Markt & Streetfood", "n1": "Mein Haus", "bookh": "Hat es Ihnen hier gefallen?", "book": "Erzählen Sie es Freunden – sie können mein Studio direkt buchen.", "bookbtn": "Atin's Place buchen", "share": "Diesen Spaziergang teilen", "copied": "Link kopiert", "other": "Noch ein Spaziergang: Liverpool Street – Märkte →", "s1": "Hier geht's los. Der Victoria Park ist etwa 15 Minuten zu Fuß Richtung Osten.", "s2": "Der Victoria Park war Londons erster Park für das Volk, entworfen 1841. Auf dem großen Bootsteich im Westen steht eine chinesische Pagode auf einer Insel. Ruderboote kann man mieten. Eintritt frei, geöffnet von 7 Uhr bis zur Dämmerung.", "f2": "Café am See, bekannt für Kuchen und selbstgebackenes Brot.", "s3": "Ein viktorianischer Brunnen, eines der denkmalgeschützten Elemente des Parks.", "s4": "Folgen Sie dem Hertford Union Canal (auch Duckett's Cut genannt) am Südrand des Parks Richtung Hackney Wick. Flach und leicht. Fußgänger haben Vorrang – Vorsicht vor Radfahrern.", "s5": "Zwei Steinnischen von der alten London Bridge, 1860 hier beim Kriegerdenkmal aufgestellt. Ein kleiner Abstecher vom Kanalweg.", "s6": "Die Kanalmauern sind hier eine sich ständig verändernde Open-Air-Galerie aus Graffiti und Street Art.", "s7": "Mehr Street Art rund um Fish Island – besonders in der Smeed Road und der Bream Street. Das ganze Viertel ist voller Künstlerateliers.", "s8": "Eine der ersten Brauereien in Hackney Wick, seit 2012 direkt am Fluss. Pizza und eigenes Bier, mit großer Terrasse am Kanal.", "s9": "Der Bahnhof Hackney Wick ist gleich um die Ecke.", "parkopen": "Park geöffnet von 7 Uhr bis zur Dämmerung"}, "it": {"_": "Italiano", "title": "La passeggiata di Atin a Hackney Wick", "sub": "Attraverso Victoria Park e lungo il canale fino a Hackney Wick – da casa mia.", "intro": "Una passeggiata più tranquilla e pianeggiante: attraverso Victoria Park, lungo l'Hertford Union Canal fino a Hackney Wick, con graffiti e street art lungo la strada. Calcola qualche ora con le soste – e parti la mattina, perché il parco chiude al tramonto.", "total": "Percorso completo: circa {km} km.", "today": "Oggi", "anytime": "Sempre aperto", "onnow": "Aperto ora – fino alle {t}", "opens": "Apre oggi alle {t}", "done": "Finito per oggi", "notday": "Non in questo giorno", "next": "prossimo: {d}", "streetok": "Niente mercato, ma la strada merita comunque", "ondays": "In questo giorno", "dir": "Indicazioni", "showmap": "Vedi sulla mappa", "locate": "Dove sono?", "fit": "Tutto il percorso", "here": "Sei qui", "food": "Cibo e caffè – i consigli di Atin", "homeh": "Tornare a casa", "walk": "{m} min a piedi fino alla tappa {n}", "free": "Ingresso gratuito", "nearest": "Più vicina: tappa {n}, {name} – circa {m} min a piedi", "locfail": "Impossibile trovare la tua posizione. Controlla che questa pagina abbia il permesso.", "install": "Consiglio: aggiungi questa pagina alla schermata Home – così funziona anche offline.", "tipsun": "Il parco chiude al tramonto, presto in inverno. Parti la mattina e lascia l'alzaia del canale prima che faccia buio.", "tipsat": "Il parco chiude al tramonto, presto in inverno. Parti la mattina e lascia l'alzaia del canale prima che faccia buio.", "tipmon": "Il parco chiude al tramonto, presto in inverno. Parti la mattina e lascia l'alzaia del canale prima che faccia buio.", "tiptue": "Il parco chiude al tramonto, presto in inverno. Parti la mattina e lascia l'alzaia del canale prima che faccia buio.", "tipwk": "Il parco chiude al tramonto, presto in inverno. Parti la mattina e lascia l'alzaia del canale prima che faccia buio.", "xmas": "Buono a sapersi: gli orari cambiano nei giorni festivi e durante Natale e Capodanno – controlla prima di andare.", "home": "Dalla stazione di Hackney Wick prendi la Mildmay line (Overground) verso ovest, non verso Stratford. Sono due fermate: Homerton e poi Hackney Central. Da Hackney Central è una breve camminata fino a casa.", "main": "mercato principale", "small": "mercato più piccolo", "shops": "Caffè e negozi aperti tutti i giorni.", "upm": "solo Upmarket", "antq": "mercato dell'antiquariato", "tours": "Visite guidate gratuite ven. e dom. alle 11:15.", "bh": "Chiuso il lunedì, tranne i festivi.", "wkday": "mercato più piccolo e street food", "n1": "Casa mia", "bookh": "Ti è piaciuto stare qui?", "book": "Dillo ai tuoi amici: possono prenotare il mio studio direttamente.", "bookbtn": "Prenota Atin's Place", "share": "Condividi questa passeggiata", "copied": "Link copiato", "other": "Un'altra passeggiata: Liverpool Street – mercati →", "s1": "Si parte da qui. Victoria Park è a circa 15 minuti a piedi verso est.", "s2": "Victoria Park è stato il primo parco di Londra pensato per il popolo, progettato nel 1841. Il grande lago per le barche, a ovest, ha una pagoda cinese su un'isola. Si può noleggiare una barca a remi. Gratuito, aperto dalle 7 al tramonto.", "f2": "Caffè sul lago, noto per le torte e il pane fatto in casa.", "s3": "Una fontana vittoriana, uno degli elementi storici tutelati del parco.", "s4": "Segui l'Hertford Union Canal (detto anche Duckett's Cut) lungo il bordo sud del parco verso Hackney Wick. Pianeggiante e facile. Dai la precedenza ai pedoni e attenzione alle bici.", "s5": "Due nicchie di pietra del vecchio London Bridge, collocate qui nel 1860 vicino al monumento ai caduti. Una breve deviazione dall'alzaia.", "s6": "Le pareti del canale sono qui una galleria all'aperto, in continuo cambiamento, di graffiti e street art.", "s7": "Altra street art intorno a Fish Island – guarda soprattutto Smeed Road e Bream Street. Tutta la zona è piena di studi di artisti.", "s8": "Una delle prime birrerie di Hackney Wick, aperta dal 2012, proprio sul fiume. Pizza e birra propria, con un'ampia terrazza sul canale.", "s9": "La stazione di Hackney Wick è a due passi.", "parkopen": "Parco aperto dalle 7 al tramonto"}, "nl": {"_": "Nederlands", "title": "Atins wandeling naar Hackney Wick", "sub": "Door Victoria Park en langs het kanaal naar Hackney Wick – vanaf mijn huis.", "intro": "Een rustigere, vlakke wandeling: door Victoria Park, langs het Hertford Union Canal tot Hackney Wick, met graffiti en street art onderweg. Reken op een paar uur met stops – en begin 's ochtends, want het park sluit bij zonsondergang.", "total": "Hele route: ongeveer {km} km.", "today": "Vandaag", "anytime": "Altijd open", "onnow": "Nu open – tot {t}", "opens": "Gaat vandaag open om {t}", "done": "Voor vandaag voorbij", "notday": "Niet op deze dag", "next": "volgende: {d}", "streetok": "Geen markt – de straat is toch de moeite waard", "ondays": "Op deze dag", "dir": "Route", "showmap": "Op de kaart", "locate": "Waar ben ik?", "fit": "Hele route", "here": "Je bent hier", "food": "Eten & koffie – tips van Atin", "homeh": "Terug naar huis", "walk": "{m} min lopen naar stop {n}", "free": "Gratis toegang", "nearest": "Dichtstbij: stop {n}, {name} – ongeveer {m} min lopen", "locfail": "Je locatie is niet beschikbaar. Controleer of deze pagina toestemming heeft.", "install": "Tip: zet deze pagina op je beginscherm – dan werkt hij ook offline.", "tipsun": "Het park sluit bij zonsondergang, in de winter vroeg. Begin 's ochtends en verlaat het jaagpad voordat het donker wordt.", "tipsat": "Het park sluit bij zonsondergang, in de winter vroeg. Begin 's ochtends en verlaat het jaagpad voordat het donker wordt.", "tipmon": "Het park sluit bij zonsondergang, in de winter vroeg. Begin 's ochtends en verlaat het jaagpad voordat het donker wordt.", "tiptue": "Het park sluit bij zonsondergang, in de winter vroeg. Begin 's ochtends en verlaat het jaagpad voordat het donker wordt.", "tipwk": "Het park sluit bij zonsondergang, in de winter vroeg. Begin 's ochtends en verlaat het jaagpad voordat het donker wordt.", "xmas": "Goed om te weten: openingstijden veranderen op feestdagen en rond Kerst en Oud en Nieuw – check het even van tevoren.", "home": "Neem vanaf station Hackney Wick de Mildmay line (Overground) in westelijke richting – niet richting Stratford. Twee haltes: Homerton, dan Hackney Central. Vanaf Hackney Central is het een kort stukje lopen naar huis.", "main": "grote markt", "small": "kleinere markt", "shops": "Cafés en winkels elke dag open.", "upm": "alleen Upmarket", "antq": "antiekmarkt", "tours": "Gratis rondleidingen vr. & zo. 11:15.", "bh": "Maandag dicht, behalve op feestdagen.", "wkday": "kleinere markt & streetfood", "n1": "Mijn huis", "bookh": "Vond je het fijn hier?", "book": "Vertel het je vrienden – ze kunnen mijn studio direct boeken.", "bookbtn": "Boek Atin's Place", "share": "Deel deze wandeling", "copied": "Link gekopieerd", "other": "Nog een wandeling: Liverpool Street – markten →", "s1": "Hier begint de wandeling. Victoria Park ligt ongeveer 15 minuten lopen naar het oosten.", "s2": "Victoria Park was Londens eerste park voor het volk, ontworpen in 1841. In de grote roeivijver in het westen staat een Chinese pagode op een eiland. Je kunt een roeiboot huren. Gratis, open van 7 uur tot zonsondergang.", "f2": "Café aan de vijver, bekend om taart en zelfgebakken brood.", "s3": "Een Victoriaanse fontein, een van de beschermde erfgoedonderdelen van het park.", "s4": "Volg het Hertford Union Canal (ook Duckett's Cut genoemd) langs de zuidrand van het park richting Hackney Wick. Vlak en makkelijk. Geef voetgangers voorrang en let op fietsers.", "s5": "Twee stenen nissen van de oude London Bridge, hier in 1860 geplaatst bij het oorlogsmonument. Een klein ommetje vanaf het kanaalpad.", "s6": "De kanaalmuren zijn hier een steeds veranderende openluchtgalerie van graffiti en street art.", "s7": "Meer street art rond Fish Island – kijk vooral in Smeed Road en Bream Street. Het hele gebied zit vol kunstenaarsateliers.", "s8": "Een van de eerste brouwerijen in Hackney Wick, open sinds 2012, vlak aan de rivier. Pizza en eigen bier, met een groot terras aan het kanaal.", "s9": "Station Hackney Wick is vlakbij.", "parkopen": "Park open van 7 uur tot zonsondergang"}, "zh": {"_": "中文", "title": "Atin 的 Hackney Wick 步行路线", "sub": "穿过维多利亚公园，沿运河走到 Hackney Wick——从我家出发。", "intro": "一条更轻松、平坦的路线：穿过维多利亚公园，沿 Hertford Union 运河走到 Hackney Wick，沿途有涂鸦和街头艺术。加上停留，请预留几个小时——最好上午出发，因为公园天黑就关门。", "total": "全程：约 {km} 公里。", "today": "今天", "anytime": "随时开放", "onnow": "现在开放——到 {t}", "opens": "今天 {t} 开门", "done": "今天已结束", "notday": "这天没有", "next": "下次：{d}", "streetok": "今天没有集市——但这条街仍值得一走", "ondays": "这一天", "dir": "导航", "showmap": "在地图上查看", "locate": "我在哪儿？", "fit": "整条路线", "here": "你在这里", "food": "吃饭和咖啡——Atin 推荐", "homeh": "回家", "walk": "步行 {m} 分钟到第 {n} 站", "free": "免费入场", "nearest": "最近：第 {n} 站 {name}——步行约 {m} 分钟", "locfail": "无法获取你的位置。请检查是否允许此页面使用定位。", "install": "提示：把此页面添加到主屏幕，离线也能使用。", "tipsun": "公园天黑时关门，冬天关得早。请上午出发，天黑前离开运河边的小路。", "tipsat": "公园天黑时关门，冬天关得早。请上午出发，天黑前离开运河边的小路。", "tipmon": "公园天黑时关门，冬天关得早。请上午出发，天黑前离开运河边的小路。", "tiptue": "公园天黑时关门，冬天关得早。请上午出发，天黑前离开运河边的小路。", "tipwk": "公园天黑时关门，冬天关得早。请上午出发，天黑前离开运河边的小路。", "xmas": "注意：公共假日以及圣诞和新年期间开放时间会变动——出发前请先确认。", "home": "从 Hackney Wick 车站乘 Mildmay line（Overground）往西，不要坐往 Stratford 方向的车。两站：Homerton，然后 Hackney Central。从 Hackney Central 步行一小段就到家。", "main": "主集市", "small": "小型集市", "shops": "咖啡馆和商店每天营业。", "upm": "仅 Upmarket", "antq": "古董集市", "tours": "周五、周日 11:15 有免费导览。", "bh": "周一闭馆（公共假日除外）。", "wkday": "小型集市和街头小吃", "n1": "我家", "bookh": "喜欢在这里住吗？", "book": "告诉朋友吧——他们可以直接预订我的工作室公寓。", "bookbtn": "预订 Atin's Place", "share": "分享这条路线", "copied": "链接已复制", "other": "另一条路线：Liverpool Street（集市）→", "s1": "从这里出发。维多利亚公园在东边，步行约 15 分钟。", "s2": "维多利亚公园是伦敦第一个为民众建造的公园，1841 年设计。西边的大划船湖中岛上有一座中式宝塔。可以租划艇。免费，早上 7 点到天黑开放。", "f2": "湖边咖啡馆，以蛋糕和自家烘焙的面包闻名。", "s3": "一座维多利亚时代的喷泉，是公园受保护的历史遗迹之一。", "s4": "沿公园南缘的 Hertford Union 运河（也叫 Duckett's Cut）走向 Hackney Wick。平坦好走。行人优先，注意骑车的人。", "s5": "两个来自旧伦敦桥的石龛，1860 年安放在战争纪念碑附近。从运河小路稍微绕一下即可。", "s6": "这里的运河墙壁是一座不断变化的露天涂鸦和街头艺术画廊。", "s7": "Fish Island 一带还有更多街头艺术——尤其留意 Smeed Road 和 Bream Street。整个区域到处是艺术家工作室。", "s8": "Hackney Wick 最早的啤酒厂之一，2012 年开业，就在河边。有披萨和自酿啤酒，还有宽敞的运河边露台。", "s9": "Hackney Wick 车站就在附近。", "parkopen": "公园早上 7 点到天黑开放"}, "ja": {"_": "日本語", "title": "Atinのハックニー・ウィック散歩", "sub": "ビクトリア・パークを抜け、運河沿いにハックニー・ウィックへ――我が家から。", "intro": "のんびりした平坦なルートです。ビクトリア・パークを抜け、ハートフォード・ユニオン運河沿いにハックニー・ウィックまで。道中にグラフィティやストリートアートがあります。休憩を入れて数時間みてください。公園は日没で閉まるので、午前中に出発を。", "total": "全行程：約 {km} km。", "today": "今日", "anytime": "いつでも開放", "onnow": "営業中――{t}まで", "opens": "今日は{t}に開店", "done": "今日は終了", "notday": "この日はなし", "next": "次回：{d}", "streetok": "マーケットはなし――でも通りは歩く価値あり", "ondays": "この日", "dir": "道案内", "showmap": "地図で見る", "locate": "現在地", "fit": "ルート全体", "here": "現在地", "food": "食事とコーヒー――Atinのおすすめ", "homeh": "帰り方", "walk": "スポット{n}まで徒歩{m}分", "free": "入場無料", "nearest": "最寄り：スポット{n} {name}――徒歩約{m}分", "locfail": "現在地を取得できません。このページの位置情報の許可を確認してください。", "install": "ヒント：このページをホーム画面に追加すると、オフラインでも使えます。", "tipsun": "公園は日没で閉まります（冬は早い）。午前中に出発し、暗くなる前に運河沿いの道を離れてください。", "tipsat": "公園は日没で閉まります（冬は早い）。午前中に出発し、暗くなる前に運河沿いの道を離れてください。", "tipmon": "公園は日没で閉まります（冬は早い）。午前中に出発し、暗くなる前に運河沿いの道を離れてください。", "tiptue": "公園は日没で閉まります（冬は早い）。午前中に出発し、暗くなる前に運河沿いの道を離れてください。", "tipwk": "公園は日没で閉まります（冬は早い）。午前中に出発し、暗くなる前に運河沿いの道を離れてください。", "xmas": "ご注意：祝日やクリスマス・年末年始は営業時間が変わります。お出かけ前に確認を。", "home": "Hackney Wick 駅から Mildmay line（Overground）の西行きに乗ってください（Stratford 方面ではありません）。2駅で、Homerton の次が Hackney Central。Hackney Central から家までは少し歩きます。", "main": "メインのマーケット", "small": "小さめのマーケット", "shops": "カフェやお店は毎日営業。", "upm": "Upmarketのみ", "antq": "アンティーク市", "tours": "金・日 11:15 に無料ガイドツアー。", "bh": "月曜休館（祝日を除く）。", "wkday": "小さめの市場と屋台料理", "n1": "我が家", "bookh": "ここでの滞在は気に入りましたか？", "book": "お友だちにも教えてください。私のスタジオを直接予約できます。", "bookbtn": "Atin's Place を予約", "share": "この散歩をシェア", "copied": "リンクをコピーしました", "other": "もうひとつの散歩：Liverpool Street（マーケット）→", "s1": "ここからスタート。ビクトリア・パークは東へ徒歩約15分です。", "s2": "ビクトリア・パークはロンドン初の市民のための公園で、1841年に設計されました。西側の大きなボート池には、島の上に中国風の塔があります。ボートも借りられます。入場無料、午前7時から日没まで。", "f2": "池のほとりのカフェ。ケーキと自家製パンで有名です。", "s3": "ヴィクトリア朝の噴水。公園の保護された歴史的建造物のひとつです。", "s4": "公園の南端に沿って、ハートフォード・ユニオン運河（Duckett's Cut とも呼ばれます）をハックニー・ウィックへ。平坦で歩きやすい道です。歩行者優先、自転車に注意。", "s5": "旧ロンドン橋の石のアルコーブが2つ。1860年に戦争記念碑の近くに置かれました。運河沿いの道から少し寄り道です。", "s6": "ここの運河の壁は、常に変わり続ける屋外のグラフィティとストリートアートのギャラリーです。", "s7": "フィッシュ・アイランド周辺にもストリートアートが。特に Smeed Road と Bream Street をどうぞ。このあたりはアーティストのスタジオだらけです。", "s8": "ハックニー・ウィックで最初期のブルワリーのひとつで、2012年から川沿いで営業。ピザと自家醸造ビール、運河沿いの広いテラスがあります。", "s9": "Hackney Wick 駅はすぐそこです。", "parkopen": "公園は午前7時から日没まで"}};
+
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='en';
+try{lang=localStorage.getItem('walk-lang')||''}catch(e){}
+if(!TX[lang]){const n=(navigator.language||'en').slice(0,2).toLowerCase();lang=TX[n]?n:'en'}
+const t=(k,v)=>{let s=(TX[lang][k]??TX.en[k]??k);for(const x in v||{})s=s.replaceAll('{'+x+'}',v[x]);return s};
+const loc=()=>({zh:'zh-CN',ja:'ja-JP',en:'en-GB'}[lang]||lang);
+const dayName=(d,long)=>new Intl.DateTimeFormat(loc(),{weekday:long?'long':'short',timeZone:'UTC'}).format(new Date(Date.UTC(2023,0,1+d,12)));
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function londonNow(){const p={};for(const x of new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()))p[x.type]=x.value;return{d:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),m:+p.hour*60+ +p.minute}}
+const hav=(a,b)=>{const r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
+const walkMin=(a,b)=>Math.max(1,Math.round(hav(a,b)*1.3/80));
+const nameOf=s=>s.home?t('n1'):s.name;
+S.forEach((x,i)=>x.n=i+1);
+let km=0;for(let i=1;i<R.length;i++)km+=hav(R[i-1],R[i]);km=(km/1000).toFixed(1);
+
+function groupDays(ds){const o=[1,2,3,4,5,6,0].filter(d=>ds.includes(d));if(o.length===7)return'';const runs=[];let a=null,p=null;const idx=d=>(d+6)%7;for(const d of o){if(p!==null&&idx(d)===idx(p)+1){p=d;continue}if(a!==null)runs.push([a,p]);a=p=d}runs.push([a,p]);return runs.map(([x,y])=>x===y?dayName(x):dayName(x)+'–'+dayName(y)).join(', ')}
+
+function status(s,d,now){
+ if(s.any)return{c:'',x:t(s.sx||'anytime'),open:1};
+ const segs=s.h.filter(g=>g.d.includes(d));
+ if(!segs.length){let nd=null;for(let i=1;i<8;i++){const k=(d+i)%7;if(s.h.some(g=>g.d.includes(k))){nd=k;break}}
+  return{c:s.street?'part':'off',x:(s.street?t('streetok'):t('notday'))+(nd!==null?' · '+t('next',{d:dayName(nd,1)}):''),open:0}}
+ const g=segs[0];
+ if(now==null)return{c:'',x:t('ondays')+': '+hm(g.o)+'–'+hm(g.c)+(g.n?' ('+t(g.n)+')':''),open:1};
+ if(now<g.o)return{c:'later',x:t('opens',{t:hm(g.o)}),open:1};
+ if(now<g.c)return{c:'',x:t('onnow',{t:hm(g.c)}),open:1};
+ return{c:s.street?'part':'off',x:t('done'),open:0};
+}
+
+// ---------- state ----------
+const N=londonNow();
+let day=N.d,isToday=true,sel=null,meLL=null;
+
+// ---------- language picker ----------
+$('#lang').innerHTML=Object.keys(TX).map(k=>`<option value="${k}">${esc(TX[k]._)}</option>`).join('');
+$('#lang').value=lang;
+$('#lang').addEventListener('change',e=>{lang=e.target.value;try{localStorage.setItem('walk-lang',lang)}catch(x){}render()});
+document.querySelectorAll('.logo').forEach((a,i)=>{if(i)a.innerHTML=document.querySelector('.logo').innerHTML});
+
+// ---------- map ----------
+const map=L.map('map',{zoomControl:true,scrollWheelZoom:false,tap:true});
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+const line=L.polyline(R,{color:'#a8432c',weight:5,opacity:.85,dashArray:'1 9',lineCap:'round'}).addTo(map);
+L.polyline(R,{color:'#a8432c',weight:3,opacity:.5}).addTo(map);
+const bounds=L.latLngBounds(S.map(s=>s.ll));
+map.fitBounds(bounds,{padding:[24,24]});
+const marks={};
+for(const s of S){marks[s.id]=L.marker(s.ll,{title:String(s.n),keyboard:true}).addTo(map).on('click',()=>pick(s.id,true))}
+let me=null;
+
+// ---------- render ----------
+function render(){
+ document.documentElement.lang=lang==='zh'?'zh-CN':lang;
+ $('#t-title').textContent=t('title');$('#t-sub').textContent=t('sub');
+ $('#t-intro').textContent=t('intro');$('#t-total').textContent=t('total',{km:km.replace('.',lang==='en'||lang==='zh'||lang==='ja'?'.':',')});
+ $('#t-home-h').textContent=t('homeh');$('#t-home').textContent=t('home');$('#t-good').textContent=t('xmas');
+ $('#other').textContent=t('other');$('#t-bookh').textContent=t('bookh');$('#t-book').textContent=t('book');$('#t-bookbtn').textContent=t('bookbtn');$('#share').textContent=t('share');
+ $('#t-install').textContent=t('install');$('#loc').textContent=t('locate');$('#fit').textContent=t('fit');
+ // days
+ const order=[N.d,...[1,2,3,4,5,6,0].filter(x=>x!==N.d)];
+ $('#days').innerHTML=order.map((d,i)=>`<button type="button" data-d="${d}" data-today="${i?0:1}" aria-pressed="${(i===0&&isToday)||(!isToday&&d===day&&i)?'true':'false'}">${i?esc(dayName(d,1)):esc(t('today'))+' · '+esc(dayName(d))}</button>`).join('');
+ // tip
+ const tip=day===0?'tipsun':day===6?'tipsat':day===1?'tipmon':day===2?'tiptue':'tipwk';
+ $('#tip').innerHTML=t(tip);
+ // stops
+ const now=isToday?londonNow().m:null;
+ $('#list').innerHTML=S.map((s,i)=>{
+  const st=status(s,day,now);const nx=S[i+1];
+  const hrs=s.h?'<ul class="hrs">'+s.h.map(g=>`<li class="${g.d.includes(day)?'today':''}">${esc(groupDays(g.d))} ${hm(g.o)}–${hm(g.c)}${g.n?' · '+esc(t(g.n)):''}</li>`).join('')+'</ul>':'';
+  const extra=[s.x&&t(s.x),s.free&&t('free')].filter(Boolean).map(esc).join(' ');
+  const food=s.f?`<div class="food"><h3>${esc(t('food'))}</h3>${s.f.map(k=>`<div><b>${esc(FOODN[k])}</b> – ${esc(t(k))}</div>`).join('')}</div>`:'';
+  return `<li class="stop${s.home?' home':''}${sel===s.id?' sel':''}" id="stop-${s.id}">
+  <div class="sh"><span class="num">${s.home?'⌂':s.n}</span><div><h2>${esc(nameOf(s))}</h2><span class="st ${st.c}">${esc(st.x)}</span></div></div>
+  <p>${esc(t('s'+s.id))}</p>${hrs}${extra?`<p class="hrs">${extra}</p>`:''}${food}
+  <div class="acts"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.ll[0]},${s.ll[1]}&travelmode=walking" target="_blank" rel="noopener">${esc(t('dir'))}</a><button type="button" data-show="${s.id}">${esc(t('showmap'))}</button></div>
+  ${nx?`<p class="leg">↓ ${esc(t('walk',{m:walkMin(s.ll,nx.ll),n:nx.n}))}</p>`:''}</li>`}).join('');
+ // markers
+ for(const s of S){const st=status(s,day,now);marks[s.id].setIcon(L.divIcon({className:'',html:`<div class="pin${s.home?' home':''}${st.open?'':' off'}${sel===s.id?' sel':''}">${s.home?'⌂':s.n}</div>`,iconSize:[30,30],iconAnchor:[15,15]}))}
+ if(me)me.setPopupContent(t('here'));
+ near();
+}
+function pick(id,fromMap){sel=id;render();const el=document.getElementById('stop-'+id);if(fromMap&&el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;const id=+b.dataset.show;sel=id;render();map.setView(S.find(s=>s.id===id).ll,17);document.querySelector('.mapbox').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;isToday=b.dataset.today==='1';day=+b.dataset.d;render()});
+$('#fit').addEventListener('click',()=>map.fitBounds(bounds,{padding:[24,24]}));
+
+// ---------- location ----------
+function near(){
+ const box=$('#near');if(!meLL){box.style.display='none';return}
+ let best=null,bd=1e12;for(const s of S){const d=hav(meLL,s.ll);if(d<bd){bd=d;best=s}}
+ box.style.display='block';box.textContent=t('nearest',{n:best.n,name:nameOf(best),m:Math.max(1,Math.round(bd*1.3/80))});
+}
+let watching=false;
+$('#loc').addEventListener('click',()=>{
+ if(!navigator.geolocation){$('#near').style.display='block';$('#near').textContent=t('locfail');return}
+ if(meLL)map.setView(meLL,16);
+ if(watching)return;watching=true;
+ navigator.geolocation.watchPosition(p=>{
+  const first=!meLL;meLL=[p.coords.latitude,p.coords.longitude];
+  if(!me)me=L.marker(meLL,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:1000}).addTo(map).bindPopup(t('here'));else me.setLatLng(meLL);
+  if(first)map.setView(meLL,16);near();
+ },()=>{watching=false;$('#near').style.display='block';$('#near').textContent=t('locfail')},{enableHighAccuracy:true,maximumAge:15000});
+});
+
+$('#share').addEventListener('click',async()=>{const u=location.href.split('#')[0].split('?')[0];try{if(navigator.share){await navigator.share({title:document.title,url:u});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(u);$('#share').textContent=t('copied');setTimeout(()=>$('#share').textContent=t('share'),2000)}catch(e){}});
+render();
+setInterval(()=>{if(isToday)render()},60000);
+
+// ---------- offline ----------
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
