@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atin's East London walk</title>
+<meta name="description" content="Atin's own walking route from Hackney to Liverpool Street – markets, parks, art, architecture and graffiti, with live opening times, map and food tips.">
+<meta name="theme-color" content="#a8432c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Work+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f4,#141a17);--ink:light-dark(#1d1a17,#efe9e1);--mute:light-dark(#6b625a,#a9a196);--brick:#a8432c;--green:light-dark(#1f3d33,#2c5446);--card:light-dark(#fff,#1d2420);--line:light-dark(#e6ddd2,#2f3833);--live:#1f8a4c;--off:light-dark(#8a8179,#7d776f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+a{color:var(--brick)}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--green);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 14px}
+.top{max-width:1240px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:13px;line-height:1.1}
+.logo svg{height:34px;width:auto}
+#lang{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:8px 10px;min-height:44px;font-size:16px;color:#fff}
+#lang option{color:#1d1a17}
+.head{max-width:1240px;margin:12px auto 0}
+.head h1{font-size:clamp(28px,5vw,46px)}
+.head p{margin:.35em 0 0;opacity:.88;max-width:62ch}
+</style>
+<header>
+<div class="top">
+<a class="logo" href="#" aria-label="made by Atin">
+<svg viewBox="0 0 96 40" aria-hidden="true"><text x="0" y="31" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="32" fill="#fff">A</text><rect x="25" y="18" width="10" height="4" rx="2" fill="#fff"/><g fill="none" stroke="#fff" stroke-width="2.4"><path d="M44 12v20c0 3 6 5 14 5s14-2 14-5V12"/><ellipse cx="58" cy="12" rx="14" ry="4.5"/><path d="M44 19c0 3 6 5 14 5s14-2 14-5M44 25c0 3 6 5 14 5s14-2 14-5" stroke-width="1.4" opacity=".7"/></g><path d="M66 9c6-9 16-9 22-3-6-1-13 2-17 8z" fill="#fff"/></svg>
+<span>made by<br><b>Atin</b></span></a>
+<label><span hidden>Language</span><select id="lang" aria-label="Language"></select></label>
+</div>
+<div class="head"><h1 id="t-title">East London walk</h1><p id="t-sub"></p></div>
+</header>
+
+<style>
+.days{position:sticky;top:0;z-index:500;background:var(--bg);border-bottom:1px solid var(--line)}
+.days .in{max-width:1240px;margin:auto;padding:8px 16px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.days button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer;font-weight:500}
+.days button[aria-pressed=true]{background:var(--brick);border-color:var(--brick);color:#fff}
+.tip{max-width:1240px;margin:auto;padding:10px 16px 0;font-size:15px}
+.tip b{color:var(--brick)}
+</style>
+<nav class="days" aria-label="Day"><div class="in" id="days"></div></nav>
+<p class="tip" id="tip"></p>
+
+<style>
+.wrap{max-width:1240px;margin:auto;padding:12px 16px 24px;display:grid;gap:16px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.mapbox{position:sticky;top:64px}}
+.mapbox{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+#map{height:min(52vh,560px);min-height:300px}
+@media(min-width:900px){#map{height:calc(100vh - 90px)}}
+.mbtn{position:absolute;z-index:600;right:10px;bottom:10px;display:flex;gap:8px}
+.mbtn button{border:0;border-radius:999px;padding:0 16px;min-height:44px;background:var(--brick);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+.mbtn button.alt{background:var(--card);color:var(--ink)}
+#near{position:absolute;z-index:600;left:10px;right:10px;top:10px;background:var(--card);border-radius:12px;padding:8px 12px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.2);display:none}
+.pin{width:30px;height:30px;border-radius:50%;background:var(--brick);color:#fff;font:600 14px/26px "Work Sans",sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pin.off{background:#8a8179}
+.pin.home{background:var(--green)}
+.pin.sel{transform:scale(1.25);outline:3px solid #ffd34d}
+.me{width:18px;height:18px;border-radius:50%;background:#2a7de1;border:3px solid #fff;box-shadow:0 0 0 6px rgba(42,125,225,.25)}
+.leaflet-container{font:inherit}
+</style>
+<main class="wrap">
+<div class="mapbox"><div id="map" role="application" aria-label="Map"></div><div id="near" aria-live="polite"></div>
+<div class="mbtn"><button class="alt" id="fit" type="button"></button><button id="loc" type="button"></button></div></div>
+
+<style>
+.list{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.intro{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px}
+.intro p{margin:0 0 .5em}.intro p:last-child{margin:0;color:var(--mute)}
+.stop{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;scroll-margin-top:70px}
+.stop.sel{border-color:var(--brick);box-shadow:0 0 0 2px var(--brick)}
+.sh{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--brick);color:#fff;display:grid;place-items:center;font-weight:600}
+.stop.home .num{background:var(--green)}
+.stop h2{font-size:21px}
+.st{display:inline-block;margin-top:6px;font-size:14px;font-weight:600;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--live) 14%,transparent);color:var(--live)}
+.st.later{color:var(--brick);background:color-mix(in srgb,var(--brick) 12%,transparent)}
+.st.off{color:var(--off);background:color-mix(in srgb,var(--off) 15%,transparent)}
+.st.part{color:#b07a12;background:color-mix(in srgb,#e0a21b 16%,transparent)}
+.stop p{margin:.6em 0}
+.hrs{font-size:14px;color:var(--mute);margin:.4em 0;padding:0;list-style:none}
+.hrs li.today{color:var(--ink);font-weight:600}
+.food{margin:.7em 0 .2em;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--brick) 7%,transparent);font-size:15px}
+.food h3{font:600 13px/1.3 "Work Sans",sans-serif;color:var(--brick);margin-bottom:4px}
+.food div{margin:2px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acts a,.acts button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;text-decoration:none;color:var(--ink);font-weight:500;cursor:pointer}
+.acts a{background:var(--brick);border-color:var(--brick);color:#fff}
+.leg{font-size:14px;color:var(--mute);margin:6px 0 0 48px}
+</style>
+<section aria-label="Stops">
+<div class="intro"><p id="t-intro"></p><p id="t-total"></p></div>
+<ol class="list" id="list" style="margin-top:12px"></ol>
+</section>
+</main>
+
+<style>
+.home-card{max-width:1240px;margin:0 auto;padding:0 16px 20px}
+.home-card div{background:var(--green);color:#fff;border-radius:16px;padding:18px}
+.home-card h2{font-size:24px;margin-bottom:.3em}
+.home-card p{margin:.4em 0}
+.good{margin-top:12px;font-size:15px;opacity:.9}
+footer{max-width:1240px;margin:auto;padding:8px 16px 32px;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+footer .logo{color:var(--ink)}
+footer .logo svg text,footer .logo svg rect,footer .logo svg>path{fill:var(--ink)}footer .logo svg g{stroke:var(--ink)}
+</style>
+<section class="home-card"><div><h2 id="t-home-h"></h2><p id="t-home"></p><p class="good" id="t-good"></p></div></section>
+<footer><span id="t-install"></span><span>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></span><a class="logo" href="#" aria-label="made by Atin"></a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+// ---------- data ----------
+// h: opening segments, d = days (0 Sun … 6 Sat), o/c = minutes from midnight, n = note key
+const S=[
+{id:1,ll:[51.54355,-0.05389],home:1,any:1},
+{id:2,ll:[51.54266,-0.05857],name:"London Fields",any:1,f:["f2"]},
+{id:3,ll:[51.53687,-0.06155],name:"Broadway Market",street:1,h:[{d:[6],o:540,c:1020,n:"main"},{d:[0],o:600,c:1020,n:"small"}],x:"shops",f:["f3a","f3b"]},
+{id:4,ll:[51.5317,-0.06678],name:"Hackney City Farm",h:[{d:[2,3,4,5,6,0],o:600,c:990}],x:"bh",free:1,f:["f4"]},
+{id:5,ll:[51.52952,-0.06916],name:"Columbia Road Flower Market",street:1,h:[{d:[0],o:480,c:840}],f:["f5a","f5b"]},
+{id:6,ll:[51.52003,-0.07189],name:"Brick Lane",street:1,h:[{d:[0],o:600,c:1020,n:"main"},{d:[6],o:660,c:1050,n:"upm"}],f:["f6a","f6b"]},
+{id:7,ll:[51.52291,-0.06953],name:"Graffiti Alley",any:1},
+{id:8,ll:[51.51889,-0.07111],name:"Gilbert & George Centre",h:[{d:[3,4,5,6,0],o:660,c:1065}],x:"tours",free:1,f:["f8"]},
+{id:9,ll:[51.51695,-0.07342],name:"Petticoat Lane Market",street:1,h:[{d:[0],o:540,c:900,n:"main"},{d:[1,2,3,4,5],o:480,c:960,n:"wkday"}],f:["f9"]},
+{id:10,ll:[51.51974,-0.07599],name:"Spitalfields Market",h:[{d:[1,2,3,5,6],o:600,c:1080},{d:[4],o:480,c:1080,n:"antq"},{d:[0],o:600,c:1020}],f:["f10"]},
+{id:11,ll:[51.51953,-0.073],name:"Huguenot London – Fournier, Wilkes & Princelet Streets",any:1,f:["f11"]},
+{id:12,ll:[51.51789,-0.08106],name:"Liverpool Street Station",any:1,train:1}
+];
+const R=[[51.54355,-0.05389],[51.54334,-0.0538],[51.54318,-0.0552],[51.54348,-0.05522],[51.54348,-0.05546],[51.54358,-0.05546],[51.54339,-0.05706],[51.54286,-0.05763],[51.5423,-0.05799],[51.54267,-0.05857],[51.54185,-0.05898],[51.5418,-0.05911],[51.54146,-0.05936],[51.54103,-0.05896],[51.5408,-0.05906],[51.53799,-0.06073],[51.53781,-0.06075],[51.53719,-0.06134],[51.53633,-0.06188],[51.53596,-0.06198],[51.53561,-0.06227],[51.53445,-0.06343],[51.53369,-0.06447],[51.53315,-0.06504],[51.53313,-0.06516],[51.53203,-0.06587],[51.53225,-0.0666],[51.53216,-0.06674],[51.53199,-0.06683],[51.53159,-0.06676],[51.53151,-0.06662],[51.53148,-0.06622],[51.5314,-0.06626],[51.5313,-0.06732],[51.53081,-0.06725],[51.52939,-0.06924],[51.5288,-0.07018],[51.52845,-0.07089],[51.52836,-0.07184],[51.528,-0.07179],[51.5269,-0.07115],[51.52663,-0.07223],[51.52645,-0.07245],[51.52602,-0.07214],[51.52495,-0.07176],[51.525,-0.07166],[51.52397,-0.07142],[51.52343,-0.07142],[51.52363,-0.06849],[51.52278,-0.06816],[51.52295,-0.06993],[51.52264,-0.07007],[51.52265,-0.0709],[51.52258,-0.07162],[51.52073,-0.07191],[51.52003,-0.07189],[51.52073,-0.07191],[51.52258,-0.07162],[51.52265,-0.0709],[51.52264,-0.07007],[51.52295,-0.06993],[51.52291,-0.06953],[51.52295,-0.06993],[51.52264,-0.07007],[51.52265,-0.0709],[51.52258,-0.07162],[51.52199,-0.07177],[51.52022,-0.07191],[51.51973,-0.07187],[51.51973,-0.07177],[51.51932,-0.07173],[51.5188,-0.07153],[51.51889,-0.07111],[51.5188,-0.07153],[51.5187,-0.07148],[51.51869,-0.07155],[51.51779,-0.07107],[51.51774,-0.07156],[51.51714,-0.0714],[51.51703,-0.07191],[51.51694,-0.07309],[51.51688,-0.07304],[51.51683,-0.07322],[51.51696,-0.07334],[51.51689,-0.07346],[51.5168,-0.07482],[51.5163,-0.07633],[51.51663,-0.07673],[51.51746,-0.07731],[51.51759,-0.0775],[51.51779,-0.07753],[51.51798,-0.07633],[51.51818,-0.07642],[51.51824,-0.07625],[51.51877,-0.07624],[51.51901,-0.07619],[51.51902,-0.07607],[51.52033,-0.07585],[51.52054,-0.07601],[51.52059,-0.07649],[51.52083,-0.07642],[51.52084,-0.07686],[51.52109,-0.07861],[51.51912,-0.07918],[51.51916,-0.07941],[51.5189,-0.07951],[51.51889,-0.07979],[51.51782,-0.08041],[51.51778,-0.08052],[51.51789,-0.08106]];
+const FOODN={f2:"Pub on the Park",f3a:"Climpson & Sons",f3b:"The Cat & Mutton",f4:"Frizzante",f5a:"Lily Vanilli",f5b:"The Royal Oak",f6a:"Beigel Bake",f6b:"Sunday Upmarket",f8:"The Pride of Spitalfields",f9:"Wentworth Street",f10:"The Kitchens",f11:"The Ten Bells"};
+
+// ---------- text ----------
+const TX={
+en:{_:"English",title:"East London walk",sub:"Markets, parks, art, architecture & graffiti – from my house to Liverpool Street.",
+intro:"I made this because I want my guests to see some of my favourite parts of Hackney and the neighbouring areas – not just the standard tourist sights. Walking without stopping would take an hour if you walk quickly, but there's enough to see and do for a whole day. Maybe more!",
+total:"Whole route: about {km} km.",today:"Today",anytime:"Open any time",onnow:"On now – until {t}",opens:"Opens at {t} today",done:"Finished for today",notday:"Not on this day",next:"next: {d}",streetok:"Market not on – the street is still worth walking",ondays:"On this day",dir:"Directions",showmap:"Show on map",locate:"Where am I?",fit:"Whole route",here:"You are here",food:"Food & coffee – Atin's picks",homeh:"Getting home",walk:"{m} min walk to stop {n}",free:"Free entry",nearest:"Nearest: stop {n}, {name} – about {m} min walk",locfail:"Couldn't get your location. Check location is allowed for this page.",install:"Tip: add this page to your home screen – it then works offline too.",
+tipsun:"<b>Sunday</b> is the big day: Columbia Road, Brick Lane and Petticoat Lane markets are all on.",tipsat:"<b>Saturday</b>: Broadway Market is at its best. The Sunday-only markets are off.",tipmon:"<b>Monday</b>: the city farm and the Gilbert & George Centre are closed.",tiptue:"<b>Tuesday</b>: the Gilbert & George Centre is closed. Weekday stalls only at Petticoat Lane.",tipwk:"<b>Weekday</b>: quieter. The big street markets are at the weekend – the streets, parks, art and architecture are always there.",
+xmas:"Good to know: opening times change on bank holidays and over Christmas and New Year – check before you go.",
+home:"From Liverpool Street take the Weaver line (Overground) towards Cheshunt or Enfield Town – not Chingford. London Fields is the 3rd stop, about 8 minutes. Trains every 15 minutes, every 30 on Sundays. Tap in and out with a contactless card or phone. From London Fields station it's a few minutes' walk home.",
+main:"main market",small:"smaller market",shops:"Cafés and shops open every day.",upm:"Upmarket only",antq:"antiques market",tours:"Free tours Fri & Sun 11:15.",bh:"Closed Mondays, except bank holidays.",wkday:"smaller market & street food",
+n1:"My house",s1:"Start here. London Fields is just round the corner.",
+s2:"A trendy Victorian park and a good first taste of Hackney. Plus a nice pub – the pub in the park.",
+s3:"A lively Saturday/Sunday market packed with food, cafés, pubs and restaurants, with a very hip East London vibe.",
+s4:"A free-to-visit city farm and community space tucked away in the middle of Hackney, with a few animals. It's a lovely little detour from the surrounding streets.",
+s5:"The famous flower market takes place on Sundays, when the street comes alive with flowers and plants. Columbia Road itself is beautiful to walk through at any time, with its colourful shops, cafés and Victorian buildings.",
+s6:"Particularly good on a Sunday, when the whole street becomes a chaotic mixture of food, vintage clothes, antiques, art, second-hand goods, weird stuff and plenty of absolute crap. That's part of its charm.",
+s7:"Some of the best street art and graffiti in London, constantly changing as new work appears.",
+s8:"A small gallery devoted to Gilbert & George.",
+s9:"The market operates on Sundays. It's one of the historic East End markets, traditionally known for clothes, fabrics, bargains and colourful street trading. More real people here than in the trendy markets of Hackney.",
+s10:"An old market hall with food and clothes stalls, souvenirs and Etsy-style traders, plus upmarket shopping, pubs, restaurants etc. More posh and polished than the other markets on this route.",
+s11:"Built by the Huguenot silk-weavers who escaped persecution in France 300 years ago and settled in the area. Look out for the tall houses, elaborate doorways and huge attic windows designed to bring light into the weaving rooms.",
+s12:"Take the train straight back to London Fields from here (Weaver line, towards Cheshunt or Enfield Town).",
+f2:"The pub in the park itself.",f3a:"One of East London's original speciality coffee shops.",f3b:"Old pub at the top of Broadway Market.",f4:"Italian café inside the farm (its own opening hours).",f5a:"Cakes and coffee in a courtyard off Ezra Street. Sundays only.",f5b:"Classic Columbia Road pub.",f6a:"Famous salt-beef bagels, open 24 hours. Expect a queue.",f6b:"Big street-food hall, weekends.",f8:"Old-school East End pub next door.",f9:"Street-food stalls, Monday to Friday lunchtimes.",f10:"Street-food kitchens inside the market, every day.",f11:"Historic pub on the corner of Fournier Street."},
+
+es:{_:"Español",title:"Paseo por el East London",sub:"Mercados, parques, arte, arquitectura y grafitis – desde mi casa hasta Liverpool Street.",
+intro:"Lo he hecho porque quiero que mis huéspedes vean algunos de mis rincones favoritos de Hackney y de los barrios vecinos, no solo los típicos sitios turísticos. Caminando sin parar se tarda una hora a buen paso, pero hay suficiente para ver y hacer durante todo un día. ¡O más!",
+total:"Ruta completa: unos {km} km.",today:"Hoy",anytime:"Abierto siempre",onnow:"Abierto ahora – hasta las {t}",opens:"Abre hoy a las {t}",done:"Terminado por hoy",notday:"No hay este día",next:"próximo: {d}",streetok:"No hay mercado, pero la calle merece el paseo",ondays:"Este día",dir:"Cómo llegar",showmap:"Ver en el mapa",locate:"¿Dónde estoy?",fit:"Toda la ruta",here:"Estás aquí",food:"Comida y café – recomendaciones de Atin",homeh:"Volver a casa",walk:"{m} min a pie hasta la parada {n}",free:"Entrada gratuita",nearest:"Más cerca: parada {n}, {name} – unos {m} min a pie",locfail:"No se pudo obtener tu ubicación. Comprueba que esta página tenga permiso.",install:"Consejo: añade esta página a la pantalla de inicio y funcionará también sin conexión.",
+tipsun:"El <b>domingo</b> es el gran día: los mercados de Columbia Road, Brick Lane y Petticoat Lane están abiertos.",tipsat:"<b>Sábado</b>: Broadway Market en su mejor momento. Los mercados de domingo no están.",tipmon:"<b>Lunes</b>: la granja urbana y el Gilbert & George Centre están cerrados.",tiptue:"<b>Martes</b>: el Gilbert & George Centre está cerrado. En Petticoat Lane solo hay puestos de diario.",tipwk:"<b>Entre semana</b>: más tranquilo. Los grandes mercados son el fin de semana; las calles, los parques, el arte y la arquitectura siempre están ahí.",
+xmas:"Conviene saber: los horarios cambian los días festivos y en Navidad y Año Nuevo; compruébalos antes de ir.",
+home:"Desde Liverpool Street, coge la línea Weaver (Overground) dirección Cheshunt o Enfield Town, no Chingford. London Fields es la 3.ª parada, unos 8 minutos. Trenes cada 15 minutos, cada 30 los domingos. Pasa la tarjeta contactless o el móvil al entrar y al salir. Desde la estación de London Fields hay unos minutos a pie hasta casa.",
+main:"mercado principal",small:"mercado más pequeño",shops:"Cafés y tiendas abiertos todos los días.",upm:"solo Upmarket",antq:"mercado de antigüedades",tours:"Visitas guiadas gratis vie. y dom. a las 11:15.",bh:"Cerrado los lunes, salvo festivos.",wkday:"mercado pequeño y comida callejera",
+n1:"Mi casa",s1:"Aquí empieza el paseo. London Fields está a la vuelta de la esquina.",
+s2:"Un parque victoriano de moda y una buena primera muestra de Hackney. Además, tiene un pub muy agradable: el pub del parque.",
+s3:"Un mercado animado los sábados y domingos, lleno de comida, cafés, pubs y restaurantes, con un ambiente muy moderno del East London.",
+s4:"Una granja urbana y espacio comunitario de entrada gratuita, escondida en pleno Hackney, con algunos animales. Un pequeño desvío precioso respecto a las calles de alrededor.",
+s5:"El famoso mercado de flores se celebra los domingos, cuando la calle se llena de flores y plantas. Columbia Road es preciosa para pasear en cualquier momento, con sus tiendas de colores, cafés y edificios victorianos.",
+s6:"Sobre todo los domingos, cuando toda la calle se convierte en una mezcla caótica de comida, ropa vintage, antigüedades, arte, objetos de segunda mano, cosas raras y muchísima porquería. Eso forma parte de su encanto.",
+s7:"Algunos de los mejores grafitis y arte urbano de Londres, que cambian constantemente a medida que aparecen obras nuevas.",
+s8:"Una pequeña galería dedicada a Gilbert & George.",
+s9:"El mercado abre los domingos. Es uno de los mercados históricos del East End, conocido tradicionalmente por la ropa, las telas, las gangas y el colorido comercio callejero. Aquí hay más gente de verdad que en los mercados de moda de Hackney.",
+s10:"Un antiguo mercado cubierto con puestos de comida y ropa, recuerdos y artesanos estilo Etsy, además de tiendas de lujo, pubs, restaurantes, etc. Más elegante y pulido que los demás mercados de esta ruta.",
+s11:"Construidas por los tejedores de seda hugonotes que huyeron de la persecución en Francia hace 300 años y se instalaron en la zona. Fíjate en las casas altas, las puertas ornamentadas y las enormes ventanas de las buhardillas, pensadas para dar luz a los talleres de tejido.",
+s12:"Desde aquí, coge el tren directo de vuelta a London Fields (línea Weaver, dirección Cheshunt o Enfield Town).",
+f2:"El pub del propio parque.",f3a:"Una de las primeras cafeterías de especialidad del East London.",f3b:"Pub antiguo al principio de Broadway Market.",f4:"Café italiano dentro de la granja (con su propio horario).",f5a:"Pasteles y café en un patio junto a Ezra Street. Solo los domingos.",f5b:"Pub clásico de Columbia Road.",f6a:"Famosos bagels de ternera salada, abierto 24 horas. Suele haber cola.",f6b:"Gran mercado de comida callejera, fines de semana.",f8:"Pub tradicional del East End, justo al lado.",f9:"Puestos de comida callejera, de lunes a viernes a mediodía.",f10:"Cocinas de comida callejera dentro del mercado, todos los días.",f11:"Pub histórico en la esquina de Fournier Street."},
+
+fr:{_:"Français",title:"Balade dans l'East London",sub:"Marchés, parcs, art, architecture et graffitis – de chez moi jusqu'à Liverpool Street.",
+intro:"J'ai créé ce guide parce que je veux que mes hôtes découvrent quelques-uns de mes coins préférés de Hackney et des quartiers voisins – pas seulement les sites touristiques habituels. Sans s'arrêter, il faut une heure d'un bon pas, mais il y a de quoi voir et faire pour toute une journée. Voire plus !",
+total:"Parcours complet : environ {km} km.",today:"Aujourd'hui",anytime:"Ouvert à toute heure",onnow:"Ouvert maintenant – jusqu'à {t}",opens:"Ouvre aujourd'hui à {t}",done:"Terminé pour aujourd'hui",notday:"Pas ce jour-là",next:"prochain : {d}",streetok:"Pas de marché, mais la rue vaut la promenade",ondays:"Ce jour-là",dir:"Itinéraire",showmap:"Voir sur la carte",locate:"Où suis-je ?",fit:"Tout le parcours",here:"Vous êtes ici",food:"Manger et boire un café – les adresses d'Atin",homeh:"Rentrer",walk:"{m} min à pied jusqu'à l'étape {n}",free:"Entrée gratuite",nearest:"Le plus proche : étape {n}, {name} – environ {m} min à pied",locfail:"Impossible d'obtenir votre position. Vérifiez que cette page y est autorisée.",install:"Astuce : ajoutez cette page à votre écran d'accueil – elle fonctionnera aussi hors ligne.",
+tipsun:"Le <b>dimanche</b> est le grand jour : les marchés de Columbia Road, Brick Lane et Petticoat Lane ont tous lieu.",tipsat:"<b>Samedi</b> : Broadway Market est à son meilleur. Les marchés du dimanche n'ont pas lieu.",tipmon:"<b>Lundi</b> : la ferme urbaine et le Gilbert & George Centre sont fermés.",tiptue:"<b>Mardi</b> : le Gilbert & George Centre est fermé. Seulement les stands de semaine à Petticoat Lane.",tipwk:"<b>En semaine</b> : plus calme. Les grands marchés sont le week-end – les rues, les parcs, l'art et l'architecture sont toujours là.",
+xmas:"Bon à savoir : les horaires changent les jours fériés et pendant Noël et le Nouvel An – vérifiez avant d'y aller.",
+home:"À Liverpool Street, prenez la Weaver line (Overground) en direction de Cheshunt ou Enfield Town – pas Chingford. London Fields est le 3e arrêt, environ 8 minutes. Trains toutes les 15 minutes, toutes les 30 le dimanche. Validez à l'entrée et à la sortie avec une carte sans contact ou votre téléphone. De la gare de London Fields, la maison est à quelques minutes à pied.",
+main:"grand marché",small:"marché plus petit",shops:"Cafés et boutiques ouverts tous les jours.",upm:"Upmarket seulement",antq:"marché d'antiquités",tours:"Visites guidées gratuites ven. et dim. à 11 h 15.",bh:"Fermé le lundi, sauf jours fériés.",wkday:"petit marché et street food",
+n1:"Ma maison",s1:"Le départ est ici. London Fields est juste au coin de la rue.",
+s2:"Un parc victorien branché et un bon premier aperçu de Hackney. Avec en plus un pub sympa – le pub du parc.",
+s3:"Un marché animé le samedi et le dimanche, plein de stands de nourriture, de cafés, de pubs et de restaurants, avec une ambiance très branchée de l'East London.",
+s4:"Une ferme urbaine et un lieu associatif en accès libre, caché au cœur de Hackney, avec quelques animaux. Un joli petit détour loin des rues voisines.",
+s5:"Le célèbre marché aux fleurs a lieu le dimanche, quand la rue s'anime de fleurs et de plantes. Columbia Road est belle à parcourir à tout moment, avec ses boutiques colorées, ses cafés et ses bâtiments victoriens.",
+s6:"Surtout le dimanche, quand toute la rue devient un mélange chaotique de nourriture, de vêtements vintage, d'antiquités, d'art, d'objets d'occasion, de bizarreries et de pas mal de vraie camelote. Ça fait partie de son charme.",
+s7:"Parmi les meilleurs graffitis et œuvres de street art de Londres, qui changent sans cesse au gré des nouvelles créations.",
+s8:"Une petite galerie consacrée à Gilbert & George.",
+s9:"Le marché a lieu le dimanche. C'est l'un des marchés historiques de l'East End, connu de longue date pour ses vêtements, ses tissus, ses bonnes affaires et son commerce de rue haut en couleur. On y croise plus de vrais gens que dans les marchés branchés de Hackney.",
+s10:"Une ancienne halle avec des stands de nourriture et de vêtements, des souvenirs et des artisans façon Etsy, plus des boutiques chic, des pubs, des restaurants, etc. Plus chic et soigné que les autres marchés du parcours.",
+s11:"Construites par les tisserands de soie huguenots qui ont fui les persécutions en France il y a 300 ans et se sont installés dans le quartier. Remarquez les hautes maisons, les portes ouvragées et les immenses fenêtres de combles conçues pour éclairer les ateliers de tissage.",
+s12:"D'ici, prenez le train direct pour revenir à London Fields (Weaver line, direction Cheshunt ou Enfield Town).",
+f2:"Le pub du parc lui-même.",f3a:"L'un des premiers cafés de spécialité de l'East London.",f3b:"Vieux pub en haut de Broadway Market.",f4:"Café italien dans la ferme (horaires propres).",f5a:"Gâteaux et café dans une cour près d'Ezra Street. Le dimanche seulement.",f5b:"Pub classique de Columbia Road.",f6a:"Célèbres bagels au bœuf salé, ouvert 24 h/24. Attendez-vous à faire la queue.",f6b:"Grande halle de street food, le week-end.",f8:"Pub traditionnel de l'East End, juste à côté.",f9:"Stands de street food, du lundi au vendredi le midi.",f10:"Cuisines de street food dans le marché, tous les jours.",f11:"Pub historique à l'angle de Fournier Street."},
+
+de:{_:"Deutsch",title:"Spaziergang durch East London",sub:"Märkte, Parks, Kunst, Architektur & Graffiti – von meinem Haus bis Liverpool Street.",
+intro:"Ich habe das gemacht, weil ich meinen Gästen einige meiner Lieblingsecken in Hackney und den Nachbarvierteln zeigen möchte – nicht nur die üblichen Sehenswürdigkeiten. Ohne Pause braucht man zügig etwa eine Stunde, aber es gibt genug zu sehen und zu tun für einen ganzen Tag. Vielleicht mehr!",
+total:"Ganze Strecke: etwa {km} km.",today:"Heute",anytime:"Jederzeit offen",onnow:"Jetzt geöffnet – bis {t}",opens:"Öffnet heute um {t}",done:"Für heute vorbei",notday:"An diesem Tag nicht",next:"nächster: {d}",streetok:"Kein Markt – die Straße lohnt sich trotzdem",ondays:"An diesem Tag",dir:"Route",showmap:"Auf der Karte",locate:"Wo bin ich?",fit:"Ganze Strecke",here:"Sie sind hier",food:"Essen & Kaffee – Atins Tipps",homeh:"Zurück nach Hause",walk:"{m} Min. zu Fuß bis Station {n}",free:"Eintritt frei",nearest:"Am nächsten: Station {n}, {name} – etwa {m} Min. zu Fuß",locfail:"Standort nicht verfügbar. Prüfen Sie, ob diese Seite darauf zugreifen darf.",install:"Tipp: Seite zum Startbildschirm hinzufügen – dann funktioniert sie auch offline.",
+tipsun:"<b>Sonntag</b> ist der große Tag: Columbia Road, Brick Lane und Petticoat Lane haben alle Markt.",tipsat:"<b>Samstag</b>: Broadway Market ist am schönsten. Die Sonntagsmärkte finden nicht statt.",tipmon:"<b>Montag</b>: Die Stadtfarm und das Gilbert & George Centre sind geschlossen.",tiptue:"<b>Dienstag</b>: Das Gilbert & George Centre ist geschlossen. In der Petticoat Lane nur Wochentagsstände.",tipwk:"<b>Unter der Woche</b>: ruhiger. Die großen Märkte sind am Wochenende – Straßen, Parks, Kunst und Architektur gibt es immer.",
+xmas:"Gut zu wissen: An Feiertagen und über Weihnachten und Neujahr ändern sich die Öffnungszeiten – vorher nachsehen.",
+home:"Ab Liverpool Street mit der Weaver line (Overground) Richtung Cheshunt oder Enfield Town fahren – nicht Chingford. London Fields ist die 3. Station, etwa 8 Minuten. Züge alle 15 Minuten, sonntags alle 30. Beim Ein- und Aussteigen mit kontaktloser Karte oder Handy einchecken. Vom Bahnhof London Fields sind es nur wenige Minuten zu Fuß nach Hause.",
+main:"Hauptmarkt",small:"kleinerer Markt",shops:"Cafés und Läden täglich geöffnet.",upm:"nur Upmarket",antq:"Antikmarkt",tours:"Kostenlose Führungen Fr. & So. 11:15.",bh:"Montags geschlossen, außer an Feiertagen.",wkday:"kleiner Markt & Streetfood",
+n1:"Mein Haus",s1:"Hier geht's los. London Fields ist gleich um die Ecke.",
+s2:"Ein angesagter viktorianischer Park und ein guter erster Eindruck von Hackney. Dazu ein netter Pub – der Pub im Park.",
+s3:"Ein lebhafter Markt am Samstag und Sonntag voller Essen, Cafés, Pubs und Restaurants, mit sehr hippem East-London-Flair.",
+s4:"Eine kostenlose Stadtfarm und Gemeinschaftsort, versteckt mitten in Hackney, mit ein paar Tieren. Ein schöner kleiner Abstecher abseits der umliegenden Straßen.",
+s5:"Der berühmte Blumenmarkt findet sonntags statt, wenn die Straße voller Blumen und Pflanzen ist. Die Columbia Road selbst ist jederzeit schön, mit bunten Läden, Cafés und viktorianischen Häusern.",
+s6:"Besonders gut am Sonntag, wenn die ganze Straße zu einem chaotischen Mix aus Essen, Vintage-Kleidung, Antiquitäten, Kunst, Gebrauchtem, Skurrilem und jeder Menge echtem Ramsch wird. Das gehört zu ihrem Charme.",
+s7:"Einige der besten Street-Art-Werke und Graffiti Londons, die sich ständig ändern, wenn neue Werke entstehen.",
+s8:"Eine kleine Galerie, die Gilbert & George gewidmet ist.",
+s9:"Der Markt findet sonntags statt. Er ist einer der historischen Märkte des East End, traditionell bekannt für Kleidung, Stoffe, Schnäppchen und bunten Straßenhandel. Hier sind mehr echte Leute unterwegs als auf den angesagten Märkten in Hackney.",
+s10:"Eine alte Markthalle mit Essens- und Kleidungsständen, Souvenirs und Händlern im Etsy-Stil, dazu gehobene Läden, Pubs, Restaurants usw. Schicker und gepflegter als die anderen Märkte auf dieser Route.",
+s11:"Erbaut von hugenottischen Seidenwebern, die vor 300 Jahren vor der Verfolgung in Frankreich flohen und sich hier niederließen. Achten Sie auf die hohen Häuser, die kunstvollen Eingänge und die riesigen Dachfenster, die Licht in die Webstuben bringen sollten.",
+s12:"Von hier fährt der Zug direkt zurück nach London Fields (Weaver line, Richtung Cheshunt oder Enfield Town).",
+f2:"Der Pub direkt im Park.",f3a:"Eines der ersten Specialty-Coffee-Cafés in East London.",f3b:"Alter Pub am oberen Ende des Broadway Market.",f4:"Italienisches Café auf der Farm (eigene Öffnungszeiten).",f5a:"Kuchen und Kaffee in einem Hof an der Ezra Street. Nur sonntags.",f5b:"Klassischer Pub an der Columbia Road.",f6a:"Berühmte Salt-Beef-Bagels, rund um die Uhr geöffnet. Mit Schlange rechnen.",f6b:"Große Streetfood-Halle, am Wochenende.",f8:"Urige East-End-Kneipe direkt nebenan.",f9:"Streetfood-Stände, Montag bis Freitag mittags.",f10:"Streetfood-Küchen in der Markthalle, täglich.",f11:"Historischer Pub an der Ecke Fournier Street."},
+
+it:{_:"Italiano",title:"Passeggiata nell'East London",sub:"Mercati, parchi, arte, architettura e graffiti – da casa mia a Liverpool Street.",
+intro:"L'ho creata perché voglio che i miei ospiti vedano alcuni dei miei angoli preferiti di Hackney e dei quartieri vicini, non solo le solite attrazioni turistiche. Senza fermarsi ci vuole un'ora a passo svelto, ma c'è abbastanza da vedere e da fare per un'intera giornata. Forse anche di più!",
+total:"Percorso completo: circa {km} km.",today:"Oggi",anytime:"Sempre aperto",onnow:"Aperto ora – fino alle {t}",opens:"Apre oggi alle {t}",done:"Finito per oggi",notday:"Non in questo giorno",next:"prossimo: {d}",streetok:"Niente mercato, ma la strada merita comunque",ondays:"In questo giorno",dir:"Indicazioni",showmap:"Vedi sulla mappa",locate:"Dove sono?",fit:"Tutto il percorso",here:"Sei qui",food:"Cibo e caffè – i consigli di Atin",homeh:"Tornare a casa",walk:"{m} min a piedi fino alla tappa {n}",free:"Ingresso gratuito",nearest:"Più vicina: tappa {n}, {name} – circa {m} min a piedi",locfail:"Impossibile trovare la tua posizione. Controlla che questa pagina abbia il permesso.",install:"Consiglio: aggiungi questa pagina alla schermata Home – così funziona anche offline.",
+tipsun:"La <b>domenica</b> è il giorno migliore: ci sono i mercati di Columbia Road, Brick Lane e Petticoat Lane.",tipsat:"<b>Sabato</b>: Broadway Market al suo meglio. I mercati della domenica non ci sono.",tipmon:"<b>Lunedì</b>: la fattoria urbana e il Gilbert & George Centre sono chiusi.",tiptue:"<b>Martedì</b>: il Gilbert & George Centre è chiuso. A Petticoat Lane solo le bancarelle infrasettimanali.",tipwk:"<b>Giorni feriali</b>: più tranquillo. I grandi mercati sono nel fine settimana; strade, parchi, arte e architettura ci sono sempre.",
+xmas:"Buono a sapersi: gli orari cambiano nei giorni festivi e durante Natale e Capodanno – controlla prima di andare.",
+home:"Da Liverpool Street prendi la Weaver line (Overground) direzione Cheshunt o Enfield Town, non Chingford. London Fields è la 3ª fermata, circa 8 minuti. Treni ogni 15 minuti, ogni 30 la domenica. Passa la carta contactless o il telefono all'entrata e all'uscita. Dalla stazione di London Fields sono pochi minuti a piedi fino a casa.",
+main:"mercato principale",small:"mercato più piccolo",shops:"Caffè e negozi aperti tutti i giorni.",upm:"solo Upmarket",antq:"mercato dell'antiquariato",tours:"Visite guidate gratuite ven. e dom. alle 11:15.",bh:"Chiuso il lunedì, tranne i festivi.",wkday:"mercato più piccolo e street food",
+n1:"Casa mia",s1:"Si parte da qui. London Fields è dietro l'angolo.",
+s2:"Un parco vittoriano alla moda e un ottimo primo assaggio di Hackney. In più c'è un bel pub – il pub nel parco.",
+s3:"Un vivace mercato del sabato e della domenica, pieno di cibo, caffè, pub e ristoranti, con un'atmosfera molto alla moda da East London.",
+s4:"Una fattoria urbana e spazio comunitario a ingresso libero, nascosta nel cuore di Hackney, con qualche animale. Una piccola deviazione deliziosa dalle strade intorno.",
+s5:"Il famoso mercato dei fiori si tiene la domenica, quando la strada si riempie di fiori e piante. Columbia Road è bellissima da percorrere in qualsiasi momento, con i suoi negozi colorati, i caffè e gli edifici vittoriani.",
+s6:"Particolarmente bella la domenica, quando l'intera strada diventa un caotico miscuglio di cibo, abiti vintage, antiquariato, arte, oggetti di seconda mano, cose strane e tantissima robaccia. Fa parte del suo fascino.",
+s7:"Alcuni dei migliori graffiti e street art di Londra, in continuo cambiamento man mano che compaiono nuove opere.",
+s8:"Una piccola galleria dedicata a Gilbert & George.",
+s9:"Il mercato si tiene la domenica. È uno degli storici mercati dell'East End, noto da sempre per abiti, tessuti, affari e un colorito commercio di strada. Qui c'è più gente vera che nei mercati alla moda di Hackney.",
+s10:"Un vecchio mercato coperto con bancarelle di cibo e abbigliamento, souvenir e artigiani in stile Etsy, più negozi di lusso, pub, ristoranti ecc. Più elegante e curato degli altri mercati del percorso.",
+s11:"Costruite dai tessitori di seta ugonotti che fuggirono dalle persecuzioni in Francia 300 anni fa e si stabilirono nella zona. Osserva le case alte, i portoni elaborati e le enormi finestre dei sottotetti, pensate per dare luce ai laboratori di tessitura.",
+s12:"Da qui prendi il treno diretto per tornare a London Fields (Weaver line, direzione Cheshunt o Enfield Town).",
+f2:"Il pub dentro il parco.",f3a:"Uno dei primi caffè specialty dell'East London.",f3b:"Vecchio pub in cima a Broadway Market.",f4:"Caffè italiano dentro la fattoria (con orari propri).",f5a:"Torte e caffè in un cortile vicino a Ezra Street. Solo la domenica.",f5b:"Pub classico di Columbia Road.",f6a:"Famosi bagel al manzo salato, aperto 24 ore su 24. Preparati alla coda.",f6b:"Grande mercato di street food, nel fine settimana.",f8:"Pub tradizionale dell'East End, proprio accanto.",f9:"Bancarelle di street food, dal lunedì al venerdì a pranzo.",f10:"Cucine di street food dentro il mercato, tutti i giorni.",f11:"Pub storico all'angolo di Fournier Street."},
+
+nl:{_:"Nederlands",title:"Wandeling door East London",sub:"Markten, parken, kunst, architectuur & graffiti – van mijn huis naar Liverpool Street.",
+intro:"Ik heb dit gemaakt omdat ik wil dat mijn gasten een paar van mijn favoriete plekken in Hackney en de buurwijken zien – niet alleen de standaard toeristische trekpleisters. Zonder te stoppen loop je er in een stevig tempo een uur over, maar er is genoeg te zien en te doen voor een hele dag. Misschien wel meer!",
+total:"Hele route: ongeveer {km} km.",today:"Vandaag",anytime:"Altijd open",onnow:"Nu open – tot {t}",opens:"Gaat vandaag open om {t}",done:"Voor vandaag voorbij",notday:"Niet op deze dag",next:"volgende: {d}",streetok:"Geen markt – de straat is toch de moeite waard",ondays:"Op deze dag",dir:"Route",showmap:"Op de kaart",locate:"Waar ben ik?",fit:"Hele route",here:"Je bent hier",food:"Eten & koffie – tips van Atin",homeh:"Terug naar huis",walk:"{m} min lopen naar stop {n}",free:"Gratis toegang",nearest:"Dichtstbij: stop {n}, {name} – ongeveer {m} min lopen",locfail:"Je locatie is niet beschikbaar. Controleer of deze pagina toestemming heeft.",install:"Tip: zet deze pagina op je beginscherm – dan werkt hij ook offline.",
+tipsun:"<b>Zondag</b> is de grote dag: de markten van Columbia Road, Brick Lane en Petticoat Lane zijn er allemaal.",tipsat:"<b>Zaterdag</b>: Broadway Market op z'n best. De zondagsmarkten zijn er niet.",tipmon:"<b>Maandag</b>: de stadsboerderij en het Gilbert & George Centre zijn dicht.",tiptue:"<b>Dinsdag</b>: het Gilbert & George Centre is dicht. In Petticoat Lane alleen doordeweekse kraampjes.",tipwk:"<b>Doordeweeks</b>: rustiger. De grote markten zijn in het weekend – straten, parken, kunst en architectuur zijn er altijd.",
+xmas:"Goed om te weten: openingstijden veranderen op feestdagen en rond Kerst en Oud en Nieuw – check het even van tevoren.",
+home:"Neem vanaf Liverpool Street de Weaver line (Overground) richting Cheshunt of Enfield Town – niet Chingford. London Fields is de 3e halte, ongeveer 8 minuten. Treinen elke 15 minuten, op zondag elke 30. In- en uitchecken met een contactloze pas of je telefoon. Vanaf station London Fields is het een paar minuten lopen naar huis.",
+main:"grote markt",small:"kleinere markt",shops:"Cafés en winkels elke dag open.",upm:"alleen Upmarket",antq:"antiekmarkt",tours:"Gratis rondleidingen vr. & zo. 11:15.",bh:"Maandag dicht, behalve op feestdagen.",wkday:"kleinere markt & streetfood",
+n1:"Mijn huis",s1:"Hier begint de wandeling. London Fields is om de hoek.",
+s2:"Een hip Victoriaans park en een mooie eerste kennismaking met Hackney. Plus een leuke pub – de pub in het park.",
+s3:"Een levendige markt op zaterdag en zondag vol eten, cafés, pubs en restaurants, met een heel hippe East London-sfeer.",
+s4:"Een gratis toegankelijke stadsboerderij en buurtplek, verstopt midden in Hackney, met een paar dieren. Een heerlijk ommetje weg van de straten eromheen.",
+s5:"De beroemde bloemenmarkt is op zondag, als de straat tot leven komt met bloemen en planten. Columbia Road zelf is altijd mooi om doorheen te lopen, met kleurrijke winkeltjes, cafés en Victoriaanse gebouwen.",
+s6:"Vooral goed op zondag, als de hele straat een chaotische mix wordt van eten, vintage kleding, antiek, kunst, tweedehands spullen, rare dingen en een hoop pure rommel. Dat hoort bij de charme.",
+s7:"Een van de beste plekken voor street art en graffiti in Londen, steeds anders doordat er nieuw werk bijkomt.",
+s8:"Een kleine galerie gewijd aan Gilbert & George.",
+s9:"De markt is op zondag. Het is een van de historische markten van het East End, van oudsher bekend om kleding, stoffen, koopjes en kleurrijke straathandel. Hier zie je meer echte mensen dan op de hippe markten van Hackney.",
+s10:"Een oude markthal met eet- en kledingkramen, souvenirs en Etsy-achtige makers, plus chique winkels, pubs, restaurants enz. Sjieker en gelikter dan de andere markten op deze route.",
+s11:"Gebouwd door hugenootse zijdewevers die 300 jaar geleden de vervolging in Frankrijk ontvluchtten en zich hier vestigden. Let op de hoge huizen, de sierlijke deuren en de enorme zolderramen die licht in de weefkamers moesten brengen.",
+s12:"Neem hier de trein direct terug naar London Fields (Weaver line, richting Cheshunt of Enfield Town).",
+f2:"De pub in het park zelf.",f3a:"Een van de eerste specialty-koffiezaken van East London.",f3b:"Oude pub bovenaan Broadway Market.",f4:"Italiaans café op de boerderij (eigen openingstijden).",f5a:"Taart en koffie op een binnenplaats bij Ezra Street. Alleen op zondag.",f5b:"Klassieke pub aan Columbia Road.",f6a:"Beroemde bagels met salt beef, 24 uur per dag open. Reken op een rij.",f6b:"Grote streetfoodhal, in het weekend.",f8:"Ouderwetse East End-pub ernaast.",f9:"Streetfoodkraampjes, maandag t/m vrijdag rond lunchtijd.",f10:"Streetfoodkeukens in de markthal, elke dag.",f11:"Historische pub op de hoek van Fournier Street."},
+
+zh:{_:"中文",title:"东伦敦步行路线",sub:"市集、公园、艺术、建筑与涂鸦——从我家走到利物浦街。",
+intro:"我做这个是希望我的客人能看看哈克尼及周边街区里我最喜欢的一些地方——而不只是常规的旅游景点。不停步快走大约一小时，但这里值得看、值得玩的足够你逛一整天，甚至更久！",
+total:"全程：约 {km} 公里。",today:"今天",anytime:"随时开放",onnow:"现在开放——到 {t}",opens:"今天 {t} 开门",done:"今天已结束",notday:"这天没有",next:"下次：{d}",streetok:"今天没有集市——但这条街仍值得一走",ondays:"这一天",dir:"导航",showmap:"在地图上查看",locate:"我在哪儿？",fit:"整条路线",here:"你在这里",food:"吃饭和咖啡——Atin 推荐",homeh:"回家",walk:"步行 {m} 分钟到第 {n} 站",free:"免费入场",nearest:"最近：第 {n} 站 {name}——步行约 {m} 分钟",locfail:"无法获取你的位置。请检查是否允许此页面使用定位。",install:"提示：把此页面添加到主屏幕，离线也能使用。",
+tipsun:"<b>星期日</b>最热闹：Columbia Road、Brick Lane 和 Petticoat Lane 的集市都开。",tipsat:"<b>星期六</b>：Broadway Market 最精彩。只在星期日开的集市没有。",tipmon:"<b>星期一</b>：城市农场和 Gilbert & George Centre 闭馆。",tiptue:"<b>星期二</b>：Gilbert & George Centre 闭馆。Petticoat Lane 只有工作日小摊。",tipwk:"<b>工作日</b>：比较安静。大型集市在周末——街道、公园、艺术和建筑随时都在。",
+xmas:"注意：公共假日以及圣诞和新年期间开放时间会变动——出发前请先确认。",
+home:"在利物浦街（Liverpool Street）乘坐 Weaver line（Overground），开往 Cheshunt 或 Enfield Town 方向——不要坐去 Chingford 的车。London Fields 是第 3 站，约 8 分钟。每 15 分钟一班，星期日每 30 分钟一班。进出站用非接触式银行卡或手机刷卡。从 London Fields 车站步行几分钟就到家。",
+main:"主集市",small:"小型集市",shops:"咖啡馆和商店每天营业。",upm:"仅 Upmarket",antq:"古董集市",tours:"周五、周日 11:15 有免费导览。",bh:"周一闭馆（公共假日除外）。",wkday:"小型集市和街头小吃",
+n1:"我家",s1:"从这里出发。London Fields 就在拐角处。",
+s2:"一个时髦的维多利亚时代公园，是初识哈克尼的好地方。还有一家不错的酒吧——公园里的酒吧。",
+s3:"热闹的周六和周日集市，到处是美食、咖啡馆、酒吧和餐厅，充满东伦敦的潮流气息。",
+s4:"免费参观的城市农场和社区空间，藏在哈克尼中心，有一些动物。离开周围街道绕个小弯，很可爱。",
+s5:"著名的花市在星期日举行，整条街摆满鲜花和植物。Columbia Road 本身任何时候都很美，有色彩缤纷的小店、咖啡馆和维多利亚式建筑。",
+s6:"星期日最好玩，整条街变成美食、古着、古董、艺术品、二手货、怪东西和一大堆破烂的混乱大杂烩。这正是它的魅力所在。",
+s7:"伦敦最好的街头艺术和涂鸦之一，随着新作品不断出现而一直变化。",
+s8:"一家专门展示 Gilbert & George 作品的小画廊。",
+s9:"集市在星期日开。它是东区历史悠久的集市之一，传统上以服装、布料、便宜货和热闹的街头叫卖闻名。这里的普通老百姓比哈克尼那些时髦集市多。",
+s10:"一座老市场大厅，有美食和服装摊位、纪念品和 Etsy 风格的手作摊主，还有高档商店、酒吧、餐厅等。比这条路线上其他集市更高档、更精致。",
+s11:"由 300 年前逃离法国宗教迫害、定居于此的胡格诺派丝绸织工建造。留意高大的房子、精美的门廊，以及为织布间引入光线而设计的巨大阁楼窗户。",
+s12:"从这里乘火车直接回 London Fields（Weaver line，开往 Cheshunt 或 Enfield Town 方向）。",
+f2:"就在公园里的酒吧。",f3a:"东伦敦最早的精品咖啡店之一。",f3b:"Broadway Market 街口的老酒吧。",f4:"农场里的意大利咖啡馆（营业时间另计）。",f5a:"Ezra Street 旁庭院里的蛋糕和咖啡。仅星期日营业。",f5b:"Columbia Road 上的经典酒吧。",f6a:"著名的咸牛肉贝果，24 小时营业。通常要排队。",f6b:"大型街头美食大厅，周末开放。",f8:"隔壁的传统东区老酒吧。",f9:"街头小吃摊，周一至周五午餐时间。",f10:"市场里的街头美食厨房，每天营业。",f11:"Fournier Street 街角的历史老酒吧。"},
+
+ja:{_:"日本語",title:"イーストロンドン散歩",sub:"マーケット、公園、アート、建築、グラフィティ――我が家からリバプール・ストリートまで。",
+intro:"お客さんに、定番の観光地だけでなく、ハックニーとその周辺で私が好きな場所をいくつか見てほしくて作りました。止まらずに早足で歩けば1時間ほどですが、見どころややることは丸一日分――それ以上かもしれません！",
+total:"全行程：約 {km} km。",today:"今日",anytime:"いつでも開放",onnow:"営業中――{t}まで",opens:"今日は{t}に開店",done:"今日は終了",notday:"この日はなし",next:"次回：{d}",streetok:"マーケットはなし――でも通りは歩く価値あり",ondays:"この日",dir:"道案内",showmap:"地図で見る",locate:"現在地",fit:"ルート全体",here:"現在地",food:"食事とコーヒー――Atinのおすすめ",homeh:"帰り方",walk:"スポット{n}まで徒歩{m}分",free:"入場無料",nearest:"最寄り：スポット{n} {name}――徒歩約{m}分",locfail:"現在地を取得できません。このページの位置情報の許可を確認してください。",install:"ヒント：このページをホーム画面に追加すると、オフラインでも使えます。",
+tipsun:"<b>日曜日</b>が一番：Columbia Road、Brick Lane、Petticoat Lane のマーケットがすべて開きます。",tipsat:"<b>土曜日</b>：Broadway Market が一番にぎやか。日曜だけのマーケットはお休み。",tipmon:"<b>月曜日</b>：シティファームと Gilbert & George Centre は休館。",tiptue:"<b>火曜日</b>：Gilbert & George Centre は休館。Petticoat Lane は平日の屋台のみ。",tipwk:"<b>平日</b>：静かめ。大きなマーケットは週末――通り、公園、アート、建築はいつでも楽しめます。",
+xmas:"ご注意：祝日やクリスマス・年末年始は営業時間が変わります。お出かけ前に確認を。",
+home:"Liverpool Street から Weaver line（Overground）の Cheshunt または Enfield Town 行きに乗ってください（Chingford 行きは不可）。London Fields は3つ目の駅、約8分。15分ごと、日曜は30分ごとに運行。乗り降りの際はタッチ決済のカードかスマホをタッチ。London Fields 駅から家までは歩いて数分です。",
+main:"メインのマーケット",small:"小さめのマーケット",shops:"カフェやお店は毎日営業。",upm:"Upmarketのみ",antq:"アンティーク市",tours:"金・日 11:15 に無料ガイドツアー。",bh:"月曜休館（祝日を除く）。",wkday:"小さめの市場と屋台料理",
+n1:"我が家",s1:"ここからスタート。London Fields はすぐそこです。",
+s2:"おしゃれなヴィクトリア朝の公園で、ハックニーの最初の一歩にぴったり。素敵なパブもあります――公園の中のパブです。",
+s3:"土曜・日曜のにぎやかなマーケット。食べ物、カフェ、パブ、レストランがぎっしりで、とてもヒップなイーストロンドンの雰囲気。",
+s4:"ハックニーの真ん中にひっそりある、無料で入れるシティファーム兼コミュニティスペース。動物も少しいます。周りの通りからちょっと寄り道するのにぴったり。",
+s5:"有名な花市場は日曜日。通りが花と植物でいっぱいになります。Columbia Road 自体も、カラフルなお店やカフェ、ヴィクトリア朝の建物が並び、いつ歩いても素敵です。",
+s6:"特に日曜日がおすすめ。通り全体が食べ物、古着、骨董品、アート、中古品、変なもの、そして大量のガラクタのカオスになります。それがまた魅力です。",
+s7:"ロンドンでも指折りのストリートアートとグラフィティ。新しい作品が次々と現れ、常に変わり続けています。",
+s8:"Gilbert & George の作品を展示する小さなギャラリー。",
+s9:"マーケットは日曜日。イーストエンドの歴史あるマーケットのひとつで、昔から衣類、布地、掘り出し物、にぎやかな露店で知られています。ハックニーのおしゃれなマーケットより、ふつうの人たちが多い場所です。",
+s10:"古いマーケットホールに食べ物や服の屋台、お土産、Etsy風の作り手が並び、高級店やパブ、レストランなども。このルートの他のマーケットより上品で洗練されています。",
+s11:"300年前にフランスでの迫害を逃れてこの地に住み着いたユグノーの絹織物職人が建てた街並み。背の高い家、凝った玄関、そして織物部屋に光を入れるための大きな屋根裏の窓に注目してください。",
+s12:"ここから電車で London Fields まで直接戻れます（Weaver line、Cheshunt または Enfield Town 行き）。",
+f2:"公園の中にあるパブ。",f3a:"イーストロンドンのスペシャルティコーヒーの先駆け。",f3b:"Broadway Market の入口にある古いパブ。",f4:"ファーム内のイタリアンカフェ（営業時間は別）。",f5a:"Ezra Street 脇の中庭でケーキとコーヒー。日曜のみ。",f5b:"Columbia Road の昔ながらのパブ。",f6a:"有名なソルトビーフ・ベーグル。24時間営業。行列覚悟で。",f6b:"週末の大きなストリートフードホール。",f8:"すぐ隣の昔ながらのイーストエンドのパブ。",f9:"屋台料理、月〜金のランチタイム。",f10:"マーケット内のストリートフード、毎日営業。",f11:"Fournier Street の角にある歴史あるパブ。"}
+};
+
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='en';
+try{lang=localStorage.getItem('walk-lang')||''}catch(e){}
+if(!TX[lang]){const n=(navigator.language||'en').slice(0,2).toLowerCase();lang=TX[n]?n:'en'}
+const t=(k,v)=>{let s=(TX[lang][k]??TX.en[k]??k);for(const x in v||{})s=s.replaceAll('{'+x+'}',v[x]);return s};
+const loc=()=>({zh:'zh-CN',ja:'ja-JP',en:'en-GB'}[lang]||lang);
+const dayName=(d,long)=>new Intl.DateTimeFormat(loc(),{weekday:long?'long':'short',timeZone:'UTC'}).format(new Date(Date.UTC(2023,0,1+d,12)));
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function londonNow(){const p={};for(const x of new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()))p[x.type]=x.value;return{d:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),m:+p.hour*60+ +p.minute}}
+const hav=(a,b)=>{const r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
+const walkMin=(a,b)=>Math.max(1,Math.round(hav(a,b)*1.3/80));
+const nameOf=s=>s.home?t('n1'):s.name;
+let km=0;for(let i=1;i<R.length;i++)km+=hav(R[i-1],R[i]);km=(km/1000).toFixed(1);
+
+function groupDays(ds){const o=[1,2,3,4,5,6,0].filter(d=>ds.includes(d));if(o.length===7)return'';const runs=[];let a=null,p=null;const idx=d=>(d+6)%7;for(const d of o){if(p!==null&&idx(d)===idx(p)+1){p=d;continue}if(a!==null)runs.push([a,p]);a=p=d}runs.push([a,p]);return runs.map(([x,y])=>x===y?dayName(x):dayName(x)+'–'+dayName(y)).join(', ')}
+
+function status(s,d,now){
+ if(s.any)return{c:'',x:t('anytime'),open:1};
+ const segs=s.h.filter(g=>g.d.includes(d));
+ if(!segs.length){let nd=null;for(let i=1;i<8;i++){const k=(d+i)%7;if(s.h.some(g=>g.d.includes(k))){nd=k;break}}
+  return{c:s.street?'part':'off',x:(s.street?t('streetok'):t('notday'))+(nd!==null?' · '+t('next',{d:dayName(nd,1)}):''),open:0}}
+ const g=segs[0];
+ if(now==null)return{c:'',x:t('ondays')+': '+hm(g.o)+'–'+hm(g.c)+(g.n?' ('+t(g.n)+')':''),open:1};
+ if(now<g.o)return{c:'later',x:t('opens',{t:hm(g.o)}),open:1};
+ if(now<g.c)return{c:'',x:t('onnow',{t:hm(g.c)}),open:1};
+ return{c:s.street?'part':'off',x:t('done'),open:0};
+}
+
+// ---------- state ----------
+const N=londonNow();
+let day=N.d,isToday=true,sel=null,meLL=null;
+
+// ---------- language picker ----------
+$('#lang').innerHTML=Object.keys(TX).map(k=>`<option value="${k}">${esc(TX[k]._)}</option>`).join('');
+$('#lang').value=lang;
+$('#lang').addEventListener('change',e=>{lang=e.target.value;try{localStorage.setItem('walk-lang',lang)}catch(x){}render()});
+document.querySelectorAll('.logo').forEach((a,i)=>{if(i)a.innerHTML=document.querySelector('.logo').innerHTML});
+
+// ---------- map ----------
+const map=L.map('map',{zoomControl:true,scrollWheelZoom:false,tap:true});
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+const line=L.polyline(R,{color:'#a8432c',weight:5,opacity:.85,dashArray:'1 9',lineCap:'round'}).addTo(map);
+L.polyline(R,{color:'#a8432c',weight:3,opacity:.5}).addTo(map);
+const bounds=L.latLngBounds(S.map(s=>s.ll));
+map.fitBounds(bounds,{padding:[24,24]});
+const marks={};
+for(const s of S){marks[s.id]=L.marker(s.ll,{title:String(s.id),keyboard:true}).addTo(map).on('click',()=>pick(s.id,true))}
+let me=null;
+
+// ---------- render ----------
+function render(){
+ document.documentElement.lang=lang==='zh'?'zh-CN':lang;
+ $('#t-title').textContent=t('title');$('#t-sub').textContent=t('sub');
+ $('#t-intro').textContent=t('intro');$('#t-total').textContent=t('total',{km:km.replace('.',lang==='en'||lang==='zh'||lang==='ja'?'.':',')});
+ $('#t-home-h').textContent=t('homeh');$('#t-home').textContent=t('home');$('#t-good').textContent=t('xmas');
+ $('#t-install').textContent=t('install');$('#loc').textContent=t('locate');$('#fit').textContent=t('fit');
+ // days
+ const order=[N.d,...[1,2,3,4,5,6,0].filter(x=>x!==N.d)];
+ $('#days').innerHTML=order.map((d,i)=>`<button type="button" data-d="${d}" data-today="${i?0:1}" aria-pressed="${(i===0&&isToday)||(!isToday&&d===day&&i)?'true':'false'}">${i?esc(dayName(d,1)):esc(t('today'))+' · '+esc(dayName(d))}</button>`).join('');
+ // tip
+ const tip=day===0?'tipsun':day===6?'tipsat':day===1?'tipmon':day===2?'tiptue':'tipwk';
+ $('#tip').innerHTML=t(tip);
+ // stops
+ const now=isToday?londonNow().m:null;
+ $('#list').innerHTML=S.map((s,i)=>{
+  const st=status(s,day,now);const nx=S[i+1];
+  const hrs=s.h?'<ul class="hrs">'+s.h.map(g=>`<li class="${g.d.includes(day)?'today':''}">${esc(groupDays(g.d))} ${hm(g.o)}–${hm(g.c)}${g.n?' · '+esc(t(g.n)):''}</li>`).join('')+'</ul>':'';
+  const extra=[s.x&&t(s.x),s.free&&t('free')].filter(Boolean).map(esc).join(' ');
+  const food=s.f?`<div class="food"><h3>${esc(t('food'))}</h3>${s.f.map(k=>`<div><b>${esc(FOODN[k])}</b> – ${esc(t(k))}</div>`).join('')}</div>`:'';
+  return `<li class="stop${s.home?' home':''}${sel===s.id?' sel':''}" id="stop-${s.id}">
+  <div class="sh"><span class="num">${s.home?'⌂':s.id}</span><div><h2>${esc(nameOf(s))}</h2><span class="st ${st.c}">${esc(st.x)}</span></div></div>
+  <p>${esc(t('s'+s.id))}</p>${hrs}${extra?`<p class="hrs">${extra}</p>`:''}${food}
+  <div class="acts"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.ll[0]},${s.ll[1]}&travelmode=walking" target="_blank" rel="noopener">${esc(t('dir'))}</a><button type="button" data-show="${s.id}">${esc(t('showmap'))}</button></div>
+  ${nx?`<p class="leg">↓ ${esc(t('walk',{m:walkMin(s.ll,nx.ll),n:nx.id}))}</p>`:''}</li>`}).join('');
+ // markers
+ for(const s of S){const st=status(s,day,now);marks[s.id].setIcon(L.divIcon({className:'',html:`<div class="pin${s.home?' home':''}${st.open?'':' off'}${sel===s.id?' sel':''}">${s.home?'⌂':s.id}</div>`,iconSize:[30,30],iconAnchor:[15,15]}))}
+ if(me)me.setPopupContent(t('here'));
+ near();
+}
+function pick(id,fromMap){sel=id;render();const el=document.getElementById('stop-'+id);if(fromMap&&el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;const id=+b.dataset.show;sel=id;render();map.setView(S.find(s=>s.id===id).ll,17);document.querySelector('.mapbox').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;isToday=b.dataset.today==='1';day=+b.dataset.d;render()});
+$('#fit').addEventListener('click',()=>map.fitBounds(bounds,{padding:[24,24]}));
+
+// ---------- location ----------
+function near(){
+ const box=$('#near');if(!meLL){box.style.display='none';return}
+ let best=null,bd=1e12;for(const s of S){const d=hav(meLL,s.ll);if(d<bd){bd=d;best=s}}
+ box.style.display='block';box.textContent=t('nearest',{n:best.id,name:nameOf(best),m:Math.max(1,Math.round(bd*1.3/80))});
+}
+let watching=false;
+$('#loc').addEventListener('click',()=>{
+ if(!navigator.geolocation){$('#near').style.display='block';$('#near').textContent=t('locfail');return}
+ if(meLL)map.setView(meLL,16);
+ if(watching)return;watching=true;
+ navigator.geolocation.watchPosition(p=>{
+  const first=!meLL;meLL=[p.coords.latitude,p.coords.longitude];
+  if(!me)me=L.marker(meLL,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:1000}).addTo(map).bindPopup(t('here'));else me.setLatLng(meLL);
+  if(first)map.setView(meLL,16);near();
+ },()=>{watching=false;$('#near').style.display='block';$('#near').textContent=t('locfail')},{enableHighAccuracy:true,maximumAge:15000});
+});
+
+render();
+setInterval(()=>{if(isToday)render()},60000);
+
+// ---------- offline ----------
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
