@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Underfoot: old London</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Underfoot">
+<meta name="theme-color" content="#2b2217">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script src="ios.js"></script>
+<link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+<style>#atin{position:fixed;z-index:3;bottom:calc(92px + env(safe-area-inset-bottom));right:8px;display:flex;align-items:center;gap:4px;color:#2b2217;font:10px Verdana,sans-serif;text-decoration:none;background:rgba(239,230,210,.8);padding:2px 6px;border-radius:8px}#atin svg{width:34px;height:14px}</style>
+</head>
+<body>
+<div id="map"></div>
+
+<header>
+  <div id="year">1746</div>
+  <div id="title">John Rocque's London</div>
+  <div id="status" role="status">Tap “Walk” to find yourself</div>
+</header>
+
+<div id="tools">
+  <button id="walk">Walk</button>
+  <button id="lookbtn">Look up</button>
+  <button id="peek">Hold for today</button>
+  <button id="turn" aria-pressed="true">Turn with me</button>
+  <button id="pins" aria-pressed="true">Lost places</button>
+  <button id="wallmap">Wallpaper</button>
+  <label><span>Today</span><input id="fade" type="range" min="0" max="100" value="0" aria-label="Fade to the modern map"><span>streets</span></label>
+</div>
+
+<a id="atin" href="https://studio.atin.co.uk/" aria-label="made by Atin"><svg viewBox="0 0 96 40" aria-hidden="true"><text x="0" y="31" font-family="Georgia,serif" font-weight="700" font-size="32" fill="#2b2217">A</text><rect x="25" y="18" width="10" height="4" rx="2" fill="#2b2217"/><g fill="none" stroke="#2b2217" stroke-width="2.4"><path d="M44 12v20c0 3 6 5 14 5s14-2 14-5V12"/><ellipse cx="58" cy="12" rx="14" ry="4.5"/><path d="M44 19c0 3 6 5 14 5s14-2 14-5M44 25c0 3 6 5 14 5s14-2 14-5" stroke-width="1.4" opacity=".7"/></g><path d="M66 9c6-9 16-9 22-3-6-1-13 2-17 8z" fill="#2b2217"/></svg><span>made by Atin</span></a>
+<nav id="maps" aria-label="Choose a map"></nav>
+
+<script src="maplibre-gl.js"></script>
+<section id="look" hidden>
+  <video id="cam" autoplay playsinline muted></video>
+  <canvas id="scene"></canvas>
+  <div id="lookbar">
+    <button id="lookclose">Back to map</button>
+    <select id="site" aria-label="Lost building"></select>
+    <button id="here">Use where I am</button>
+    <button id="addphoto">Add old photo</button>
+    <button id="walllook">Wallpaper</button>
+    <button id="adjust" hidden>Adjust photo</button>
+    <input id="photofile" type="file" accept="image/*" hidden>
+  </div>
+  <div id="photobar" hidden>
+    <input id="photoname" type="text" maxlength="60" aria-label="Name of the photo">
+    <label>Distance<input id="photo-dist" type="range" min="3" max="90" step="0.5"></label>
+    <label>Size<input id="photo-width" type="range" min="2" max="90" step="0.5"></label>
+    <label>Up or down<input id="photo-up" type="range" min="-15" max="15" step="0.1"></label>
+    <label>Turn<input id="photo-turn" type="range" min="-80" max="80" step="1"></label>
+    <label>See through<input id="photo-fade" type="range" min="0" max="85" step="1"></label>
+    <div><button id="photofront">Put in front of me</button><button id="photosave">Save</button><button id="photocancel">Cancel</button><button id="photodelete">Delete</button></div>
+  </div>
+  <div id="spotbar" hidden><a id="spotlink" target="_blank" rel="noopener">1. Get the picture</a><button id="spotadd">2. Put it here</button></div>
+  <p id="lookinfo" role="status"></p>
+</section>
+
+<div id="wallbar" hidden>
+  <p id="wallnote" role="status"></p>
+  <button id="wallsave">Save picture</button><button id="walluse" hidden>Set as wallpaper</button><button id="wallstyle"></button><button id="wallclose">Close</button>
+</div>
+
+<script src="lostdata.js"></script>
+<script src="app.js"></script>
+<script type="module" src="lost.js"></script>
+<script type="module" src="wallpaper.js"></script>
+</body>
+</html>
