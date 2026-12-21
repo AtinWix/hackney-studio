@@ -14,20 +14,35 @@ const MAPS = [
   { year: '1940s', title: 'From the air, some gaps', nls: 'air-photos-1250', maxzoom: 19, bbox: [-0.5709, 51.3000, 0.2300, 51.6913] },
   { year: '1950s', title: 'Ordnance Survey, after the Blitz', nls: 'os/london_2500', maxzoom: 19, bbox: [-0.5709, 51.3000, 0.2300, 51.6913] },
 ];
-const START = [-0.0984, 51.5128]; // beside St Paul's
+MAPS.forEach(m => { m.key = m.year; m.london = true; });
+// Ordnance Survey maps of the whole of Britain, offered wherever the detailed London ones stop
+const BRITAIN = { bbox: [-8.7, 49.85, 1.8, 60.9], not: ([x, y]) => (x < -5.3 && y > 51 && y < 55.35) || (x > 0.95 && y < 50.88) };
+MAPS.push(
+  { ...BRITAIN, key: 'gb1890s', year: '1890s', title: 'Ordnance Survey six-inch, 1888 to 1913', nls: 'os/6inchsecond', maxzoom: 17 },
+  { ...BRITAIN, key: 'gb1900', year: '1900', title: 'Ordnance Survey one-inch, about 1900', nls: '1inch_2nd_ed', maxzoom: 16 },
+  { ...BRITAIN, key: 'gb1950s', year: '1950s', title: 'Ordnance Survey, 1949 to 1970', nls: 'os/britain10knatgrid', maxzoom: 16 },
+);
+const store1 = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const LONDON = [-0.0984, 51.5128]; // beside St Paul's
+const START = store1.get('lastplace', LONDON); // open where the walker last was
 
 const sources = {
   today: { type: 'raster', tileSize: 256, maxzoom: 19, tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], attribution: '© OpenStreetMap contributors' },
 };
 const layers = [
   { id: 'paper', type: 'background', paint: { 'background-color': '#d9ccae' } },
+  // Faint modern streets, seen only where an old map has a gap or stops
+  { id: 'ground', type: 'raster', source: 'today', paint: { 'raster-opacity': .5, 'raster-saturation': -.8 } },
 ];
+// The tile sources a map is made of
+function scansOf(m) {
+  if (m.nls) return [{ id: 'nls' + m.key, tiles: [`${NLS}${m.nls}/{z}/{x}/{y}.png`], maxzoom: m.maxzoom, bounds: m.bbox, attribution: '<a href="https://maps.nls.uk/">National Library of Scotland</a>' }];
+  if (m.tiles) return [{ id: m.key, tiles: [m.tiles], maxzoom: 19, bounds: m.bbox, attribution: m.credit }];
+  return m.ids.map(id => ({ id: 'w' + id, tiles: [`https://mapwarper.net/maps/tile/${id}/{z}/{x}/{y}.png`], maxzoom: 18, attribution: 'Map Warper' }));
+}
 MAPS.forEach(m => {
-  const scans = m.nls
-    ? [{ id: 'nls' + m.year, url: `${NLS}${m.nls}/{z}/{x}/{y}.png`, maxzoom: m.maxzoom, bounds: m.bbox, attribution: '<a href="https://maps.nls.uk/">National Library of Scotland</a>' }]
-    : m.ids.map(id => ({ id: 'w' + id, url: `https://mapwarper.net/maps/tile/${id}/{z}/{x}/{y}.png`, maxzoom: 18, attribution: 'Map Warper' }));
-  m.layers = scans.map(({ id, url, ...rest }) => {
-    sources[id] = { type: 'raster', tileSize: 256, tiles: [url], ...rest };
+  m.layers = scansOf(m).map(({ id, ...rest }) => {
+    sources[id] = { type: 'raster', tileSize: 256, ...rest };
     layers.push({ id, type: 'raster', source: id, layout: { visibility: 'none' } });
     return id;
   });
@@ -36,40 +51,72 @@ layers.push({ id: 'today', type: 'raster', source: 'today', paint: { 'raster-opa
 
 const map = new maplibregl.Map({
   container: 'map', style: { version: 8, sources, layers },
-  center: START, zoom: 15.5, minZoom: 11, maxZoom: 21, maxPitch: 70,
+  center: START, zoom: 15.5, minZoom: 3, maxZoom: 21, maxPitch: 70,
   attributionControl: false,
 });
 map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
 
 const $ = id => document.getElementById(id);
-let current = MAPS[0], here = null, marker = null, watch = null, heading = null, wakeLock = null;
+let settled = false, current = MAPS[0], here = null, marker = null, watch = null, heading = null, wakeLock = null;
 
-const covers = (m, [lng, lat]) => lng >= m.bbox[0] && lng <= m.bbox[2] && lat >= m.bbox[1] && lat <= m.bbox[3];
+const covers = (m, p) => p[0] >= m.bbox[0] && p[0] <= m.bbox[2] && p[1] >= m.bbox[1] && p[1] <= m.bbox[3] && !m.not?.(p);
+const spot = () => watch !== null && here ? here : map.getCenter().toArray();
 
 function choose(m) {
   current = m;
   MAPS.forEach(other => other.layers.forEach(id => map.setLayoutProperty(id, 'visibility', other === m ? 'visible' : 'none')));
-  $('year').textContent = m.year;
+  $('year').textContent = m.year || 'Old map';
   $('title').textContent = m.title;
-  [...$('maps').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.year === m.year));
-  document.querySelector('#maps [aria-pressed="true"]').scrollIntoView({ inline: 'center', block: 'nearest' });
+  $('editmap').hidden = !m.own && !m.found;
+  $('editmap').textContent = m.own ? 'Edit this map' : 'Remove this map';
+  listMaps();
+  document.querySelector('#maps [aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
   if (here) describe();
 }
 
 function describe() {
   $('status').textContent = covers(current, here)
-    ? `You are standing in ${current.year}`
-    : `You are beyond the edge of the ${current.year} map`;
+    ? (current.year ? `You are standing in ${current.year}` : 'You are standing on this map')
+    : `You are beyond the edge of ${current.year ? `the ${current.year}` : 'this'} map`;
 }
 
-MAPS.forEach(m => {
-  const b = document.createElement('button');
-  b.dataset.year = m.year;
-  b.innerHTML = `<b>${m.year}</b>`;
-  b.title = m.title;
-  b.onclick = () => { choose(m); if (!watch && !covers(m, map.getCenter().toArray())) map.easeTo({ center: START }); };
-  $('maps').append(b);
-});
+// Maps worth offering at a place: people's own and found ones first, then London in detail or Britain in general
+function mapsAt(p) {
+  const all = MAPS.filter(m => covers(m, p)), london = all.some(m => m.london);
+  return all.filter(m => !(london && m.not));
+}
+let listed = '';
+function listMaps() {
+  const local = mapsAt(spot());
+  if (!local.includes(current)) local.push(current);
+  const when = m => parseInt(m.year) || 9999;
+  local.sort((a, b) => when(a) - when(b));
+  const far = !local.some(m => m.london), sign = local.map(m => m.key + m.year + m.title).join('|') + far + current.key;
+  if (sign === listed) return; // nothing new to show, so keep the strip where it was scrolled
+  listed = sign;
+  $('maps').replaceChildren($('addmap'), ...local.map(m => {
+    const b = document.createElement('button');
+    b.append(Object.assign(document.createElement('b'), { textContent: m.year || 'Old map' }));
+    if (m.own || m.found) b.append(Object.assign(document.createElement('small'), { textContent: m.title }));
+    b.title = m.title; b.setAttribute('aria-pressed', m === current);
+    b.onclick = () => choose(m);
+    return b;
+  }));
+  if (far) {
+    const b = Object.assign(document.createElement('button'), { innerHTML: '<b>London</b><small>1746 to 1950s</small>' });
+    b.onclick = () => { if (watch !== null) stopWalking(); here = null; map.jumpTo({ center: LONDON, zoom: 15.5 }); choose(MAPS[0]); };
+    $('maps').append(b);
+  }
+}
+map.on('moveend', () => { listMaps(); store1.set('lastplace', spot()); });
+
+// On arriving somewhere the current map does not reach, open one that does
+function settle() {
+  const best = covers(current, here) ? current : mapsAt(here).sort((a, b) => !!(b.own || b.found) - !!(a.own || a.found))[0];
+  if (best) { if (best !== current) choose(best); return; }
+  $('status').textContent = 'No old map here yet. Tap “+ Map” to add one';
+  listMaps();
+}
 
 function follow() {
   if (!watch || !here || document.body.classList.contains('framing')) return; // hold still while a wallpaper is framed
@@ -101,9 +148,11 @@ function onPosition({ coords }) {
     marker = new maplibregl.Marker({ element: el }).setLngLat(here).addTo(map);
   }
   marker.setLngLat(here);
+  const arrived = !settled; settled = true;
   // Without a compass, use the direction of travel
   if (!compassSeen && coords.heading !== null && !Number.isNaN(coords.heading) && coords.speed > 0.5) heading = coords.heading;
   describe(); follow();
+  if (arrived) settle();
 }
 
 let compassSeen = false, lastTurn = 0;
@@ -119,7 +168,7 @@ function onCompass(e) {
 
 function stopWalking() {
   navigator.geolocation.clearWatch(watch);
-  watch = null; heading = null; compassSeen = false;
+  watch = null; heading = null; compassSeen = false; settled = false;
   removeEventListener('deviceorientationabsolute', onCompass);
   wakeLock?.release(); wakeLock = null;
   $('walk').textContent = 'Walk'; $('walk').setAttribute('aria-pressed', false);
@@ -147,7 +196,7 @@ peek.onpointerdown = () => setToday(1);
 peek.onpointerup = peek.onpointerleave = peek.onpointercancel = () => setToday($('fade').value / 100);
 peek.oncontextmenu = e => e.preventDefault();
 
-map.on('load', () => choose(current));
+map.on('load', () => choose(mapsAt(map.getCenter().toArray())[0] || current));
 
 // Lost streets drawn over whichever map is showing, with names that appear when close in
 const toLngLat = (a, [x, z]) => [a.at[0] + x / (111320 * Math.cos(a.at[1] * Math.PI / 180)), a.at[1] - z / 111270];

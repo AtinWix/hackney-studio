@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Underfoot: old London</title>
+<title>Underfoot: old maps under your feet</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -32,11 +32,41 @@
   <button id="turn" aria-pressed="true">Turn with me</button>
   <button id="pins" aria-pressed="true">Lost places</button>
   <button id="wallmap">Wallpaper</button>
+  <button id="editmap" hidden>Edit this map</button>
   <label><span>Today</span><input id="fade" type="range" min="0" max="100" value="0" aria-label="Fade to the modern map"><span>streets</span></label>
 </div>
 
 <a id="atin" href="https://studio.atin.co.uk/" aria-label="made by Atin"><svg viewBox="0 0 96 40" aria-hidden="true"><text x="0" y="31" font-family="Georgia,serif" font-weight="700" font-size="32" fill="#2b2217">A</text><rect x="25" y="18" width="10" height="4" rx="2" fill="#2b2217"/><g fill="none" stroke="#2b2217" stroke-width="2.4"><path d="M44 12v20c0 3 6 5 14 5s14-2 14-5V12"/><ellipse cx="58" cy="12" rx="14" ry="4.5"/><path d="M44 19c0 3 6 5 14 5s14-2 14-5M44 25c0 3 6 5 14 5s14-2 14-5" stroke-width="1.4" opacity=".7"/></g><path d="M66 9c6-9 16-9 22-3-6-1-13 2-17 8z" fill="#2b2217"/></svg><span>made by Atin</span></a>
-<nav id="maps" aria-label="Choose a map"></nav>
+<nav id="maps" aria-label="Choose a map"><button id="addmap"><b>+ Map</b><small>Add one here</small></button></nav>
+
+<section id="sheet" hidden role="dialog" aria-label="Add an old map">
+  <div id="sheethead"><h2>Old maps for this spot</h2><button id="sheetclose">Close</button></div>
+  <p>Got one in front of you? A noticeboard, a book, a print on a pub wall. Add it, match it to today’s streets, then walk on it.</p>
+  <div class="row"><button id="snap" class="go">Photograph a map</button><button id="pickmap">Choose a picture</button></div>
+  <input id="snapfile" type="file" accept="image/*" capture="environment" hidden>
+  <input id="mapfile" type="file" accept="image/*" hidden>
+  <h3>Found online for this area</h3>
+  <p id="foundnote" role="status"></p>
+  <ul id="found"></ul>
+  <button id="undated" hidden></button>
+</section>
+
+<section id="lineup" hidden role="dialog" aria-label="Line up the map">
+  <p id="linehint" role="status"></p>
+  <div id="panes">
+    <div class="pane"><div id="oldpane"></div><i class="cross"></i><b class="tag">Old map</b></div>
+    <div class="pane"><div id="newpane"></div><i class="cross"></i><b class="tag">Today</b><button id="linehere">Where I am</button></div>
+  </div>
+  <div class="row"><button id="linematch" class="go">Same spot</button><button id="lineundo">Undo</button><button id="linedone">Next</button><button id="linecancel">Cancel</button></div>
+</section>
+
+<section id="naming" hidden role="dialog" aria-label="Name the map">
+  <label>Name<input id="mapname" type="text" maxlength="60"></label>
+  <label>Year<input id="mapyear" type="text" maxlength="12" inputmode="numeric" placeholder="If you know it"></label>
+  <label id="tiltrow"><input id="maptilt" type="checkbox"> Straighten it (photo taken at an angle)</label>
+  <p id="namenote" role="status"></p>
+  <div class="row"><button id="mapsave" class="go">Save</button><button id="mapalign">Line up</button><button id="mapcancel">Cancel</button><button id="mapdelete">Delete</button></div>
+</section>
 
 <script src="maplibre-gl.js"></script>
 <section id="look" hidden>
@@ -71,6 +101,7 @@
 
 <script src="lostdata.js"></script>
 <script src="app.js"></script>
+<script src="mymaps.js"></script>
 <script type="module" src="lost.js"></script>
 <script type="module" src="wallpaper.js"></script>
 </body>
