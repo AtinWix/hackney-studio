@@ -11,12 +11,13 @@ export default function buildArea(THREE, kit, area) {
     c.fillStyle = '#d9cfb6'; c.fillRect(0, 0, 256, 14); c.fillRect(0, 366, 150, 18);
   }, [1, 1]);
   const pos = { front: [], plain: [], roof: [] }, uv = [], chimneys = [];
-  for (const rings of area.blocks) {
+  for (const [n, rings] of area.blocks.entries()) {
     const pts = rings.map(r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(new THREE.Vector2(r[i] / 10, r[i + 1] / 10)); return o; });
     const a = Math.abs(THREE.ShapeUtils.area(pts[0])), [cx, cz] = [pts[0][0].x, pts[0][0].y];
     let h = a < 90 ? 4 : 7 + ((cx * 3 + cz) % 10) / 8;
     const box = new THREE.Box2().setFromPoints(pts[0]);
     for (const [x, z, t] of area.tall) if (box.containsPoint(new THREE.Vector2(x, z)) && (box.max.x - box.min.x) * (box.max.y - box.min.y) < 6000) h = t;
+    if (area.heights) h = area.heights[n];
     for (const r of pts) for (let i = 0; i < r.length; i++) {
       const p = r[i], q = r[(i + 1) % r.length], L = p.distanceTo(q), long = L > 4 && a >= 90;
       (long ? pos.front : pos.plain).push(q.x, 0, q.y, p.x, 0, p.y, p.x, h, p.y, q.x, 0, q.y, p.x, h, p.y, q.x, h, q.y);
@@ -30,6 +31,7 @@ export default function buildArea(THREE, kit, area) {
   for (const [k, m] of [['front', front], ['plain', brick], ['roof', roof]]) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos[k], 3));
     if (k === 'front') geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    if (k === 'roof' && area.span) geo.setAttribute('uv', new THREE.Float32BufferAttribute(pos.roof.flatMap((v, i) => i % 3 === 0 ? [v / area.span] : i % 3 === 2 ? [1 - v / area.span] : []), 2)); // the old map lies over the roofs
     geo.computeVertexNormals(); const mesh = new THREE.Mesh(geo, m); mesh.castShadow = mesh.receiveShadow = true; g.add(mesh);
   }
   const stacks = new THREE.InstancedMesh(new THREE.BoxGeometry(.9, 2.2, .9), brick, chimneys.length), at = new THREE.Matrix4();

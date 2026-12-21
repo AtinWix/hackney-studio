@@ -120,7 +120,7 @@
     const F = fit(rec.matches, rec.tilt);
     const flat = rec.tilt ? await flatten(rec, F) : { blob: rec.blob, corners: cornersOf(rec.w, rec.h).map(p => toGeo(F(p))) };
     const url = URL.createObjectURL(flat.blob), box = boxOf(flat.corners);
-    return show({ key: 'own' + rec.id, own: true, rec, year: rec.year, title: rec.title, bbox: box, url }, { type: 'image', url, coordinates: flat.corners });
+    return show({ key: 'own' + rec.id, own: true, rec, year: rec.year, title: rec.title, bbox: box, url, corners: flat.corners, pixels: rec.w }, { type: 'image', url, coordinates: flat.corners });
   }
 
   // ---------- The "+ Map" sheet ----------

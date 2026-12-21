@@ -219,6 +219,7 @@ LOST.forEach(a => a.streets.forEach(s => {
 }));
 // Where the 3D view should start: the walker's position, or the middle of the map when not walking
 window.viewpoint = () => watch !== null && here ? { at: here, walking: true, known: true } : { at: map.getCenter().toArray(), walking: watch !== null };
+window.currentMap = () => current;
 window.addLostPins = (sites, open) => { openLost = open; sites.forEach(s => pin(s.name, s.at, 'site')); };
 const sizePins = () => { $('map').classList.toggle('near', map.getZoom() >= 16); $('map').classList.toggle('close', map.getZoom() >= 18); };
 map.on('zoom', sizePins); sizePins();

@@ -5,6 +5,7 @@ import buildArea from './streets.js';
 import cinemas from './cinemas.js';
 import photos from './photos.js';
 import SPOTS from './spots.js';
+import { raise, records } from './raise.js';
 
 const mat = c => new THREE.MeshLambertMaterial({ color: c });
 const stone = mat(0xd8cfb8), dark = mat(0x8d8371), brick = mat(0x9a5a41), roof = mat(0x4a4f57), timber = mat(0x4b3424), plaster = mat(0xe4d7b4), stock = mat(0xb3a184), glass = mat(0x39424a), cream = mat(0xe9e1cd), iron = mat(0x5b6a6b);
@@ -167,6 +168,7 @@ const areaGroups = AREAS.map(a => { const g = buildArea(THREE, { painted, sign, 
 // Everything that can be picked from the list
 const VIEWS = [standHere], PLACES = [];
 pick.add(new Option('Where I am', 0));
+pick.add(new Option('Raised from the old map', 1)); VIEWS.push(() => raiseHere(false));
 function listed(label, entries) {
   const og = document.createElement('optgroup'); og.label = label;
   for (const [text, go, place] of entries) { og.append(new Option(text, VIEWS.length)); PLACES.push({ ...place, view: VIEWS.length }); VIEWS.push(go); }
@@ -234,6 +236,7 @@ adjust.onclick = () => album.edit(shown);
 
 // Which models to show: the 1890s streets, and the lost buildings
 function display(streets, buildings) {
+  endRaise();
   areaGroups.forEach(g => { g.visible = streets; }); groups.forEach(g => { g.visible = buildings; });
   adjust.hidden = true; spotbar.hidden = true; spotHere = null; album.cancel();
 }
@@ -267,7 +270,88 @@ function place(pos) {
   SITES.forEach((s, i) => { const [x, z] = metres(s.at, origin); groups[i].position.set(x, 0, z); });
   AREAS.forEach((a, i) => { const [x, z] = metres(a.at, origin); areaGroups[i].position.set(x, 0, z); });
   album.move();
+  if (lifted) { const [x, z] = metres(lifted.corner, origin); lifted.group.position.set(x, 0, z); }
 }
+
+// ---------- Raising the old map ----------
+let lifted = null, raising = 0, above = false, real = false;
+const raisebar = document.getElementById('raisebar'), aboveBtn = document.getElementById('above');
+function endRaise() {
+  raising++; raisebar.hidden = true; setAbove(false); video.style.visibility = ''; real = false;
+  if (lifted) { scene.remove(lifted.group); lifted.group.traverse(o => { o.geometry?.dispose(); if (o.userData.own) { o.material.map?.dispose(); o.material.dispose(); } }); lifted = null; }
+  shade(60, 1);
+}
+function shade(reach, k) {
+  Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, far: 320 * k }); sun.shadow.camera.updateProjectionMatrix();
+  if (k > 1) sun.position.set(140, 190, 110).multiplyScalar(k / 2.2);
+}
+function setAbove(on) {
+  above = on; aboveBtn.setAttribute('aria-pressed', on); aboveBtn.textContent = on ? 'Back to the street' : 'From above';
+  camera.position.y = 1.7; if (!on) { camera.position.x = camera.position.z = 0; }
+  if (lifted) shade(on ? 230 : 90, on ? 3 : 2.2);
+}
+aboveBtn.onclick = () => setAbove(!above);
+// Walk through it on screen, stopping at walls
+document.getElementById('step').onclick = () => {
+  if (!lifted) return;
+  setAbove(false); real = false;
+  const dir = camera.getWorldDirection(new THREE.Vector3()), k = 6 / (Math.hypot(dir.x, dir.z) || 1), { solid, n, mpp } = lifted;
+  const [cx, cz] = metres(origin, lifted.corner); let go = 0;
+  for (let t = .1; t <= 1; t += .1) { const x = Math.round((cx + dir.x * k * t) / mpp), z = Math.round((cz + dir.z * k * t) / mpp); if (x < 0 || z < 0 || x >= n || z >= n || solid[z * n + x]) break; go = t; }
+  if (go > .15) place(offset(origin, dir.x * k * (go - .05), dir.z * k * (go - .05))); else info.textContent = 'There is a wall in the way. Turn and try again.';
+};
+async function raiseHere(again) {
+  const v = window.viewpoint(), at = again && origin ? origin : v.at;
+  visiting = true; display(false, false); const mine = ++raising;
+  place(at); real = v.walking; video.style.visibility = real ? '' : 'hidden'; info.textContent = 'Reading the buildings off the old map…';
+  const got = await raise(window.currentMap(), at);
+  if (mine !== raising || root.hidden) return;
+  if (!got) { info.textContent = 'No buildings could be read off the old maps here. It works best on Ordnance Survey maps, in towns and villages.'; return; }
+  const corner = offset(at, -got.span / 2, -got.span / 2), texture = new THREE.CanvasTexture(got.canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8;
+  const paper = new THREE.MeshLambertMaterial({ map: texture });
+  const group = buildArea(THREE, { painted, sign, add, box, roof: paper, brick: stock, dark, iron }, { blocks: got.blocks, heights: got.heights, span: got.span, tall: [], streets: [] });
+  const floor = add(group, new THREE.PlaneGeometry(got.span, got.span), paper, got.span / 2, 0, got.span / 2); floor.rotation.x = -Math.PI / 2; floor.castShadow = false; floor.userData.own = true;
+  lifted = { ...got, corner, group }; scene.add(group); raisebar.hidden = false; shade(90, 2.2);
+  if (real) place(at); else { place(offset(corner, got.stand.x, got.stand.z)); yaw = got.stand.yaw; pitch = .05; }
+  const m = got.map, title = `${got.blocks.length} buildings raised from the ${m.year ? m.year + ' map' : 'map “' + m.title + '”'}${m === window.currentMap() ? '' : ', the nearest one clear enough to read'}. Shapes are from the map; heights and fronts are guesses.`;
+  info.textContent = title;
+  const known = await records(at).catch(() => []);
+  if (mine !== raising || !lifted) return;
+  const y = parseInt(m.year) || null, here1 = known.filter(r => !y || (r.from ?? r.to) === null || ((r.from ?? 0) <= y + 12 && (r.to ?? 9999) >= y - 12));
+  // Only what is known to be of the map's time is built; undated places are just mentioned
+  const dated = here1.filter(r => (r.from ?? r.to) !== null), names = dated.filter(r => r.name).map(r => r.name), others = here1.filter(r => r.name && !dated.includes(r)).map(r => r.name);
+  dated.forEach(r => mark(r, group, corner));
+  if (names.length) info.textContent = `${title} Since gone: ${names.slice(0, 4).join(', ')}${names.length > 4 ? ` and ${names.length - 4} more` : ''}.`;
+  if (others.length) info.textContent += ` Also stood near here at some time: ${others.slice(0, 3).join(', ')}.`;
+}
+// A recorded lost place: a bridge or building where its shape is known, and a name board above it
+function mark(r, group, corner) {
+  const pts = (r.line || [r.at]).map(p => metres(p, corner)), { solid, n, mpp } = lifted;
+  const mid = r.kind === 'building' ? [0, 1].map(k => pts.reduce((s, p) => s + p[k], 0) / pts.length) : pts[pts.length >> 1];
+  if (mid.some(c => c < 5 || c > lifted.span - 5)) return;
+  let top = 11; const built = solid[Math.round(mid[1] / mpp) * n + Math.round(mid[0] / mpp)];
+  if (r.kind === 'bridge') {
+    top = 8; const wide = r.rail ? 9 : 11;
+    for (let i = 1; i < pts.length; i++) {
+      const [a, b] = [pts[i - 1], pts[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ry = Math.atan2(b[0] - a[0], b[1] - a[1]), at = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], [x, z] = at(.5);
+      add(group, new THREE.BoxGeometry(wide, .9, L + 1), stone, x, 4.6, z, ry);
+      for (const s of [-1, 1]) add(group, new THREE.BoxGeometry(.5, 1.2, L + 1), dark, x + Math.cos(ry) * s * wide / 2, 5.6, z - Math.sin(ry) * s * wide / 2, ry);
+      for (let k = 1, c = Math.max(2, Math.round(L / 16)); k < c; k++) { const [px, pz] = at(k / c); add(group, new THREE.BoxGeometry(wide, 4.2, 2), stone, px, 2.1, pz, ry); }
+    }
+  } else if (r.kind === 'building' && !built && pts.length > 3) {
+    top = r.height || 9; const shape = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)));
+    const mesh = add(group, new THREE.ExtrudeGeometry(shape, { depth: top, bevelEnabled: false }), stock, 0, 0, 0); mesh.rotation.x = -Math.PI / 2;
+  } else if (r.kind === 'church') {
+    box(group, 6, 19, 6, stone, mid[0], 0, mid[1]); add(group, new THREE.ConeGeometry(4.2, 14, 4), roof, mid[0], 26, mid[1], Math.PI / 4); top = 20;
+  } else if (r.kind === 'road') top = 3.5;
+  if (!r.name) return;
+  const c = Object.assign(document.createElement('canvas'), { width: 1024, height: 200 }), x = c.getContext('2d'), when = r.from && r.to ? `${r.from} to ${r.to}` : r.to ? `gone by ${r.to}` : 'now gone';
+  x.fillStyle = '#f4ecd6'; x.fillRect(0, 0, 1024, 200); x.strokeStyle = '#9b3022'; x.lineWidth = 8; x.strokeRect(8, 8, 1008, 184); x.textAlign = 'center';
+  x.fillStyle = '#1f1a14'; x.font = 'bold 84px Georgia, serif'; x.fillText(r.name, 512, 100, 960); x.font = 'italic 52px Georgia, serif'; x.fillText(when, 512, 166, 960);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t })); s.scale.set(17, 3.3, 1); s.position.set(mid[0], top + 4, mid[1]); s.userData.own = true; group.add(s);
+}
+document.getElementById('raisebtn').onclick = () => { pick.value = 1; open(); };
 
 // Metres from a position to the nearest point of a lost street
 function streetDistance(area, street, pos) {
@@ -293,6 +377,11 @@ function standHere() {
 }
 
 function onPosition({ coords }) {
+  if (lifted && real) { // walking for real through the raised streets; raise the next stretch near the edge
+    place([coords.longitude, coords.latitude]);
+    if (Math.max(...metres(origin, lifted.corner).map(c => Math.abs(c - lifted.span / 2))) > lifted.span * .32) raiseHere(false);
+    return;
+  }
   if (visiting) return;
   sun.position.set(90, 110, 70);
   const pos = [coords.longitude, coords.latitude];
@@ -336,7 +425,7 @@ async function open() {
     c.onpointerdown = e => { drag = [e.clientX, e.clientY]; };
     c.onpointerup = c.onpointercancel = () => { drag = null; };
     c.onpointermove = e => {
-      if (!drag || sensors) return;
+      if (!drag || (sensors && !above)) return;
       yaw += (e.clientX - drag[0]) * .004; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - drag[1]) * .004));
       drag = [e.clientX, e.clientY];
     };
@@ -344,7 +433,7 @@ async function open() {
   resize(); addEventListener('resize', resize);
   addEventListener('deviceorientationabsolute', onOrient);
   VIEWS[pick.value]();
-  renderer.setAnimationLoop(() => { if (!sensors) camera.rotation.set(pitch, yaw, 0); renderer.render(scene, camera); });
+  renderer.setAnimationLoop(() => { if (above) { camera.position.set(Math.sin(yaw) * 125, 135, Math.cos(yaw) * 125); camera.rotation.set(-.82, yaw, 0); } else if (!sensors) camera.rotation.set(pitch, yaw, 0); renderer.render(scene, camera); });
   watch = navigator.geolocation?.watchPosition(onPosition, () => {}, { enableHighAccuracy: true });
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
@@ -354,7 +443,7 @@ async function open() {
 
 function close() {
   album.cancel();
-  root.hidden = true; sensors = false;
+  root.hidden = true; sensors = false; endRaise();
   renderer.setAnimationLoop(null);
   stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null;
   navigator.geolocation?.clearWatch(watch);
