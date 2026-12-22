@@ -265,7 +265,7 @@
       rec.tilt = Math.max(...errors(rec.matches, plain)) > 20 && !!flat && sane(flat, rec.w, rec.h, lat);
     }
     $('mapname').value = rec.title; $('mapyear').value = rec.year; $('maptilt').checked = rec.tilt; $('tiltrow').hidden = rec.matches.length < 4;
-    $('mapdelete').hidden = isNew; $('mapdelete').textContent = 'Delete'; $('namenote').textContent = 'Kept on this phone only.';
+    $('mapdelete').hidden = isNew; $('mapdelete').textContent = 'Delete'; $('namenote').textContent = 'Kept on this phone, unless you send it to someone.';
     $('naming').hidden = false;
   }
   const read = () => ({ ...naming.rec, title: $('mapname').value.trim() || 'My old map', year: $('mapyear').value.trim(), tilt: naming.rec.matches.length >= 4 && $('maptilt').checked });
@@ -279,7 +279,7 @@
       await store('readwrite', s => s.put(rec)); navigator.storage?.persist?.();
       const before = MAPS.find(m => m.key === 'own' + rec.id); if (before) hide(before);
       const m = await place(rec); $('naming').hidden = true; choose(m);
-      if (watch === null || !covers(m, here || [0, 0])) { if (watch !== null) stopWalking(); map.fitBounds(m.bbox, { padding: 40, maxZoom: 17, duration: 800 }); }
+      if (watch === null || !covers(m, here || [0, 0])) { if (watch !== null) stopWalking(); map.fitBounds(m.bbox, { padding: { top: 130, bottom: Math.min(360, innerHeight * .42), left: 20, right: 20 }, maxZoom: 17, duration: 800 }); }
     } catch { $('namenote').textContent = 'There is no room to save this map on your phone.'; }
     $('mapsave').disabled = false;
   };
@@ -293,10 +293,62 @@
     store1.set('found', store1.get('found', []).filter(f => f.key !== current.key)); hide(current);
   };
 
+  // ---------- Sending a lined-up map to a friend ----------
+  // The picture and its matched spots travel as one text file, which WhatsApp passes on untouched.
+  const MARK = 'underfoot-map', LINK = 'https://studio.atin.co.uk/underfoot';
+  const asText = blob => new Promise((d, no) => { const r = new FileReader(); r.onload = () => d(r.result); r.onerror = no; r.readAsDataURL(blob); });
+  let parcel = null; // made ahead, because phones only allow sharing straight after a tap
+  async function pack(rec) {
+    const name = `Underfoot map - ${(rec.title || 'old map').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 40) || 'old map'}.txt`;
+    const { title, year, tilt, matches, w, h } = rec;
+    return { rec, file: new File([JSON.stringify({ [MARK]: 1, title, year, tilt, matches, w, h, picture: await asText(rec.blob) })], name, { type: 'text/plain' }) };
+  }
+  $('sendmap').onclick = async () => {
+    const rec = current.rec;
+    if (parcel?.rec !== rec) { say('Getting your map ready…'); parcel = await pack(rec); }
+    const { file } = parcel, text = `“${rec.title}”, an old map to walk on. Save the file, open ${LINK}/app/ then tap + Map and “Open a map from a friend”.`;
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], text }); say('Sent'); return; }
+      catch (e) { if (e.name === 'AbortError') return say(''); if (e.name === 'NotAllowedError') return say('Ready. Tap “Send this map” again'); }
+    }
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); say('Saved to your downloads. Attach it to a message as a document');
+  };
+
+  // Files can come from anyone, so everything in them is checked and the picture is redrawn
+  async function receive(file) {
+    if (file.size > 40e6) throw 0;
+    const j = JSON.parse(await file.text()), num = Number.isFinite;
+    if (j[MARK] !== 1 || !/^data:image\/(jpeg|png|webp);base64,/.test(j.picture) || !(j.w > 0 && j.h > 0)) throw 0;
+    const pic = await shrink(await (await fetch(j.picture)).blob()), kx = pic.w / j.w, ky = pic.h / j.h;
+    const matches = j.matches.slice(0, 50).map(m => ({ img: [m.img[0] * kx, m.img[1] * ky], geo: [m.geo[0], m.geo[1]] }));
+    if (!matches.every(m => m.img.every(num) && m.geo.every(num) && Math.abs(m.geo[0]) <= 180 && Math.abs(m.geo[1]) < 85)) throw 0;
+    const rec = { id: Date.now(), title: String(j.title || 'Old map').slice(0, 60), year: String(j.year || '').slice(0, 12), tilt: j.tilt === true && matches.length >= 4, matches, ...pic };
+    const F = fit(matches, rec.tilt); if (!F || !sane(F, rec.w, rec.h, matches[0].geo[1])) throw 0;
+    await store('readwrite', s => s.put(rec)); navigator.storage?.persist?.();
+    const m = await place(rec); sheet.hidden = true; if (watch !== null) stopWalking();
+    choose(m); map.fitBounds(m.bbox, { padding: { top: 130, bottom: Math.min(360, innerHeight * .42), left: 20, right: 20 }, maxZoom: 17, duration: 800 }); say(`“${rec.title}” is added`);
+  }
+  $('openmap').onclick = () => $('friendfile').click();
+  $('friendfile').onchange = async e => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    $('foundnote').textContent = 'Opening the map…'; search++;
+    try { await receive(file); } catch { $('foundnote').textContent = 'That is not an Underfoot map. Its name starts “Underfoot map” and ends “.txt”.'; }
+  };
+  // Shared straight into the installed app (Android): the service worker has left the file for us
+  async function collect() {
+    if (!new URLSearchParams(location.search).has('shared')) return;
+    history.replaceState(null, '', './');
+    const box = await caches.open('underfoot-shared'), got = await box.match('map'); if (!got) return;
+    await box.delete('map');
+    try { await receive(await got.blob()); } catch { say('That file is not an Underfoot map'); }
+  }
+
   // ---------- Bring back what was added before ----------
   (async () => {
     await loaded;
     for (const m of store1.get('found', [])) try { await showFound(m); } catch {}
     try { for (const rec of await store('readonly', s => s.getAll())) try { await place(rec); } catch {} } catch {}
+    collect();
   })();
 })();

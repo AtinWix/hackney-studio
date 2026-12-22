@@ -68,6 +68,7 @@ function choose(m) {
   $('year').textContent = m.year || 'Old map';
   $('title').textContent = m.title;
   $('editmap').hidden = !m.own && !m.found;
+  $('sendmap').hidden = !m.own;
   $('editmap').textContent = m.own ? 'Edit this map' : 'Remove this map';
   listMaps();
   document.querySelector('#maps [aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });

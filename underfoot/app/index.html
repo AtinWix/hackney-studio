@@ -34,6 +34,7 @@
   <button id="pins" aria-pressed="true">Lost places</button>
   <button id="wallmap">Wallpaper</button>
   <button id="editmap" hidden>Edit this map</button>
+  <button id="sendmap" hidden>Send this map</button>
   <label><span>Today</span><input id="fade" type="range" min="0" max="100" value="0" aria-label="Fade to the modern map"><span>streets</span></label>
 </div>
 
@@ -43,9 +44,10 @@
 <section id="sheet" hidden role="dialog" aria-label="Add an old map">
   <div id="sheethead"><h2>Old maps for this spot</h2><button id="sheetclose">Close</button></div>
   <p>Got one in front of you? A noticeboard, a book, a print on a pub wall. Add it, match it to today’s streets, then walk on it.</p>
-  <div class="row"><button id="snap" class="go">Photograph a map</button><button id="pickmap">Choose a picture</button></div>
+  <div class="row"><button id="snap" class="go">Photograph a map</button><button id="pickmap">Choose a picture</button><button id="openmap">Open a map from a friend</button></div>
   <input id="snapfile" type="file" accept="image/*" capture="environment" hidden>
   <input id="mapfile" type="file" accept="image/*" hidden>
+  <input id="friendfile" type="file" accept=".txt,text/plain" hidden>
   <h3>Found online for this area</h3>
   <p id="foundnote" role="status"></p>
   <ul id="found"></ul>

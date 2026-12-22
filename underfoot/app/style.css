@@ -67,7 +67,7 @@ header { left:50%; right:auto; transform:translateX(-50%); width:max-content; ma
 /* Adding maps */
 #maps small { display:block; font-size:12px; max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #addmap, .go { background:#2f4a3a; color:var(--paper); }
-#editmap[hidden], #sheet[hidden], #lineup[hidden], #naming[hidden], #undated[hidden], #tiltrow[hidden] { display:none; }
+#editmap[hidden], #sendmap[hidden], #sheet[hidden], #lineup[hidden], #naming[hidden], #undated[hidden], #tiltrow[hidden] { display:none; }
 #sheet, #naming { position:fixed; z-index:8; left:0; right:0; bottom:0; max-width:640px; margin:auto; background:var(--paper); border-top:3px double var(--ink); padding:16px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow:0 -6px 30px #0008; font-size:17px; line-height:1.35; }
 #sheet { max-height:82vh; overflow-y:auto; overscroll-behavior:contain; }
 #sheethead { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px; }
