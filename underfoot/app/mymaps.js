@@ -311,6 +311,11 @@
     const rec = current.rec;
     if (parcel?.rec !== rec) { say('Getting your map ready…'); parcel = await pack(rec); }
     const { file } = parcel, text = `“${rec.title}”, an old map to walk on. Save the file, open ${LINK}/app/ then tap + Map and “Open a map from a friend”.`;
+    if (window.Capacitor?.isNativePlatform?.()) { // the Android app hands the file over itself
+      try { await Capacitor.nativePromise('Sharing', 'send', { name: file.name, contents: await file.text(), text }); say(''); }
+      catch { say('The map could not be sent'); }
+      return;
+    }
     if (navigator.canShare?.({ files: [file] })) {
       try { await navigator.share({ files: [file], text }); say('Sent'); return; }
       catch (e) { if (e.name === 'AbortError') return say(''); if (e.name === 'NotAllowedError') return say('Ready. Tap “Send this map” again'); }
