@@ -22,21 +22,25 @@
 <header>
   <div id="year">1746</div>
   <div id="title">John Rocque's London</div>
-  <div id="status" role="status">Tap “Walk” to find yourself</div>
+  <div id="status" role="status">Tap “Find me” to see where you are</div>
 </header>
 
 <div id="tools">
-  <button id="walk">Walk</button>
-  <button id="lookbtn">Look up</button>
-  <button id="raisebtn">Raise in 3D</button>
-  <button id="peek">Hold for today</button>
-  <button id="turn" aria-pressed="true">Turn with me</button>
-  <button id="pins" aria-pressed="true">Lost places</button>
-  <button id="wallmap">Wallpaper</button>
-  <button id="editmap" hidden>Edit this map</button>
-  <button id="sendmap" hidden>Send this map</button>
-  <label><span>Today</span><input id="fade" type="range" min="0" max="100" value="0" aria-label="Fade to the modern map"><span>streets</span></label>
+  <button id="walk">Find me</button>
+  <button id="raisebtn">See it in 3D</button>
+  <button id="morebtn" aria-haspopup="dialog">More</button>
+  <label><span>Old map</span><input id="fade" type="range" min="0" max="100" value="0" aria-label="Fade between the old map and today"><span>Today</span></label>
 </div>
+
+<section id="more" hidden role="dialog" aria-label="More">
+  <button id="lookbtn"><b>Lost buildings</b><small>See famous places that are gone, through your camera or on screen</small></button>
+  <button id="wallmap"><b>Make a wallpaper</b><small>Save this view as a picture for your phone</small></button>
+  <button id="editmap" hidden><b></b><small></small></button>
+  <button id="sendmap" hidden><b>Send this map</b><small>Pass it to a friend, already lined up</small></button>
+  <button id="turn" class="toggle" aria-pressed="true"><b>Turn the map as I turn</b><small>Off keeps north at the top</small></button>
+  <button id="pins" class="toggle" aria-pressed="true"><b>Mark lost places on the map</b><small>The red pins and streets</small></button>
+  <button id="moreclose">Close</button>
+</section>
 
 <a id="atin" href="https://studio.atin.co.uk/" aria-label="made by Atin"><svg viewBox="0 0 96 40" aria-hidden="true"><text x="0" y="31" font-family="Georgia,serif" font-weight="700" font-size="32" fill="#2b2217">A</text><rect x="25" y="18" width="10" height="4" rx="2" fill="#2b2217"/><g fill="none" stroke="#2b2217" stroke-width="2.4"><path d="M44 12v20c0 3 6 5 14 5s14-2 14-5V12"/><ellipse cx="58" cy="12" rx="14" ry="4.5"/><path d="M44 19c0 3 6 5 14 5s14-2 14-5M44 25c0 3 6 5 14 5s14-2 14-5" stroke-width="1.4" opacity=".7"/></g><path d="M66 9c6-9 16-9 22-3-6-1-13 2-17 8z" fill="#2b2217"/></svg><span>made by Atin</span></a>
 <nav id="maps" aria-label="Choose a map"><button id="addmap"><b>+ Map</b><small>Add one here</small></button></nav>

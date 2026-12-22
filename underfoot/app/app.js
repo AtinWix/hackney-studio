@@ -69,7 +69,8 @@ function choose(m) {
   $('title').textContent = m.title;
   $('editmap').hidden = !m.own && !m.found;
   $('sendmap').hidden = !m.own;
-  $('editmap').textContent = m.own ? 'Edit this map' : 'Remove this map';
+  $('editmap').children[0].textContent = m.own ? 'Edit this map' : 'Remove this map';
+  $('editmap').children[1].textContent = m.own ? 'Rename it, line it up again or delete it' : 'Take it off your list';
   listMaps();
   document.querySelector('#maps [aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
   if (here) describe();
@@ -169,7 +170,7 @@ function follow() {
   map.easeTo(view);
 }
 
-// "Turn with me": on, the map swings round with the phone; off, it lies flat with north at the top
+// "Turn the map as I turn": on, the map swings round with the phone; off, it lies flat with north at the top
 const UPRIGHT = { bearing: 0, pitch: 0 };
 let turning = localStorage.getItem('turning') !== 'no';
 function setTurning(on) {
@@ -214,7 +215,7 @@ function stopWalking() {
   watch = null; heading = null; compassSeen = false; settled = false;
   removeEventListener('deviceorientationabsolute', onCompass);
   wakeLock?.release(); wakeLock = null;
-  $('walk').textContent = 'Walk'; $('walk').setAttribute('aria-pressed', false);
+  $('walk').textContent = 'Find me'; $('walk').setAttribute('aria-pressed', false);
   map.easeTo({ pitch: 0, bearing: 0 });
 }
 
@@ -226,7 +227,7 @@ $('walk').onclick = async () => {
     stopWalking();
     $('status').textContent = err.code === 1 ? 'Allow location access to walk the map' : 'Could not find your location';
   }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
-  $('walk').textContent = 'Stop'; $('walk').setAttribute('aria-pressed', true);
+  $('walk').textContent = 'Stop following'; $('walk').setAttribute('aria-pressed', true);
   addEventListener('deviceorientationabsolute', onCompass);
   map.easeTo({ zoom: 17.2, pitch: turning ? 60 : 0 });
   try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
@@ -234,10 +235,11 @@ $('walk').onclick = async () => {
 
 const setToday = v => map.setPaintProperty('today', 'raster-opacity', v);
 $('fade').oninput = e => setToday(e.target.value / 100);
-const peek = $('peek');
-peek.onpointerdown = () => setToday(1);
-peek.onpointerup = peek.onpointerleave = peek.onpointercancel = () => setToday($('fade').value / 100);
-peek.oncontextmenu = e => e.preventDefault();
+// Everything used now and then lives behind one button
+const more = $('more'), shutMore = () => { more.hidden = true; };
+$('morebtn').onclick = () => { more.hidden = false; };
+more.addEventListener('click', e => { if (!e.target.closest('.toggle')) shutMore(); });
+map.on('click', shutMore); map.on('dragstart', shutMore);
 
 map.on('load', () => choose(mapsAt(map.getCenter().toArray())[0] || current));
 
@@ -275,4 +277,4 @@ $('pins').onclick = () => {
 
 // The old-map tiles are rendered on demand and can be slow, so say so
 map.on('dataloading', () => { if (!here) $('status').textContent = 'Unrolling the map…'; });
-map.on('idle', () => { if (!here) $('status').textContent = 'Tap “Walk” to find yourself'; });
+map.on('idle', () => { if (!here) $('status').textContent = 'Tap “Find me” to see where you are'; });

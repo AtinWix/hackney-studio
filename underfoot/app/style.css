@@ -67,7 +67,7 @@ header { left:50%; right:auto; transform:translateX(-50%); width:max-content; ma
 /* Adding maps */
 #maps small { display:block; font-size:12px; max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #addmap, .go { background:#2f4a3a; color:var(--paper); }
-#editmap[hidden], #sendmap[hidden], #sheet[hidden], #lineup[hidden], #naming[hidden], #undated[hidden], #tiltrow[hidden] { display:none; }
+#editmap[hidden], #sendmap[hidden], #more[hidden], #sheet[hidden], #lineup[hidden], #naming[hidden], #undated[hidden], #tiltrow[hidden] { display:none; }
 #sheet, #naming { position:fixed; z-index:8; left:0; right:0; bottom:0; max-width:640px; margin:auto; background:var(--paper); border-top:3px double var(--ink); padding:16px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow:0 -6px 30px #0008; font-size:17px; line-height:1.35; }
 #sheet { max-height:82vh; overflow-y:auto; overscroll-behavior:contain; }
 #sheethead { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px; }
@@ -99,3 +99,14 @@ button:disabled { opacity:.45; }
 /* Raised in 3D */
 #raisebar { position:absolute; left:12px; right:12px; bottom:calc(150px + env(safe-area-inset-bottom)); display:flex; gap:8px; justify-content:center; }
 .framing #raisebar { display:none !important; }
+
+/* The "More" list */
+#more { position:fixed; z-index:8; left:0; right:0; bottom:0; max-width:640px; margin:auto; max-height:85vh; overflow-y:auto; background:var(--paper); border-top:3px double var(--ink); padding:10px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow:0 -6px 30px #0008; }
+#more button { width:100%; text-align:left; background:none; border:0; border-bottom:1px solid rgba(43,33,24,.25); border-radius:0; box-shadow:none; padding:11px 4px; color:var(--ink); }
+#more b { display:block; font-size:19px; font-weight:normal; } #more small { display:block; font-size:14px; opacity:.8; }
+#more .toggle { position:relative; padding-right:70px; }
+#more .toggle::after { content:'Off'; position:absolute; right:4px; top:50%; transform:translateY(-50%); border:1px solid var(--ink); border-radius:14px; padding:3px 12px; font-size:14px; }
+#more .toggle[aria-pressed=true]::after { content:'On'; background:#2f4a3a; color:var(--paper); }
+#more #moreclose { margin-top:14px; text-align:center; border:1px solid var(--ink); border-radius:22px; }
+#tools label { flex:1 1 100%; max-width:340px; } #tools input { flex:1; min-width:0; }
+.framing #more { display:none; }

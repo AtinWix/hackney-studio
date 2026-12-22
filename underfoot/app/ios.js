@@ -23,7 +23,7 @@
   // Ask for compass access on the first tap of Walk or Look up
   let asked = false;
   document.addEventListener('click', e => {
-    if (asked || !e.target.closest?.('#walk, #lookbtn')) return;
+    if (asked || !e.target.closest?.('#walk, #lookbtn, #raisebtn')) return;
     asked = true;
     DeviceOrientationEvent.requestPermission?.().catch(() => {});
   }, true);
