@@ -170,9 +170,13 @@
     const got = await Promise.allSettled(LIBRARIES.map(look));
     if (mine !== search) return;
     const all = got.flatMap(g => g.value || []).filter((m, i, l) => l.findIndex(o => o.key === m.key) === i);
-    const dated = all.filter(m => m.year).sort((a, b) => a.year - b.year), rest = all.filter(m => !m.year);
+    // Listings outlive their pictures, so only offer maps that really draw at this spot
+    if (all.length) note.textContent = 'Checking which ones still work…';
+    const works = await Promise.all(all.map(async m => (await drawnAt(m, at)) === 'yes'));
+    if (mine !== search) return;
+    const good = all.filter((_, i) => works[i]), dated = good.filter(m => m.year).sort((a, b) => a.year - b.year), rest = good.filter(m => !m.year);
     if (got.every(g => g.status === 'rejected')) note.textContent = 'Could not reach the map libraries. Check your connection and try again.';
-    else if (!all.length) note.textContent = 'Nothing online for this exact spot yet, so yours could be the first.';
+    else if (!good.length) note.textContent = 'Nothing online for this exact spot yet, so yours could be the first.';
     else note.textContent = dated.length ? `${dated.length} dated ${dated.length === 1 ? 'map' : 'maps'}. They were lined up by volunteers, so some fit better than others.` : 'No dated maps here, but there are some without a year.';
     dated.forEach(row);
     if (rest.length) {
@@ -347,7 +351,10 @@
   // ---------- Bring back what was added before ----------
   (async () => {
     await loaded;
-    for (const m of store1.get('found', [])) try { await showFound(m); } catch {}
+    await Promise.all(store1.get('found', []).map(async m => { // leave out any whose picture the library has lost
+      const middle = [(m.bbox[0] + m.bbox[2]) / 2, (m.bbox[1] + m.bbox[3]) / 2];
+      if (await drawnAt(m, middle) !== 'broken') try { await showFound(m); } catch {}
+    }));
     try { for (const rec of await store('readonly', s => s.getAll())) try { await place(rec); } catch {} } catch {}
     collect();
   })();

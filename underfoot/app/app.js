@@ -75,10 +75,47 @@ function choose(m) {
   if (here) describe();
 }
 
-function describe() {
-  $('status').textContent = covers(current, here)
-    ? (current.year ? `You are standing in ${current.year}` : 'You are standing on this map')
-    : `You are beyond the edge of ${current.year ? `the ${current.year}` : 'this'} map`;
+// Is there really any map drawn at a point? Outlines are only rough boxes, and libraries lose pictures,
+// so look at the tile itself: 'yes', 'edge' (nothing drawn there), 'broken' (picture lost) or 'unknown' (no signal).
+const tileLooks = new Map();
+function tileLook(url) {
+  if (!tileLooks.has(url)) {
+    if (tileLooks.size > 80) tileLooks.clear();
+    const look = fetch(url, { signal: AbortSignal.timeout?.(20000) }).then(async r => {
+      if (!r.ok) return r.status >= 500 ? 'broken' : 'edge';
+      const c = Object.assign(document.createElement('canvas'), { width: 256, height: 256 }), x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(await createImageBitmap(await r.blob()), 0, 0, 256, 256); return x.getImageData(0, 0, 256, 256).data;
+    });
+    tileLooks.set(url, look); look.catch(() => tileLooks.delete(url)); // try again next time
+  }
+  return tileLooks.get(url);
+}
+async function drawnAt(m, p) {
+  if (!covers(m, p)) return 'edge';
+  if (m.own) { // inside the four corners of the picture
+    const c = m.corners, side = c.map((a, i) => { const b = c[(i + 1) % 4]; return Math.sign((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])); });
+    return side.every(v => v === side[0]) ? 'yes' : 'edge';
+  }
+  const z = Math.min(15, m.maxzoom || 15), { x, y } = maplibregl.MercatorCoordinate.fromLngLat({ lng: p[0], lat: p[1] }), X = x * 2 ** z, Y = y * 2 ** z;
+  const all = await Promise.all(scansOf(m).map(async s => {
+    try {
+      const t = await tileLook(s.tiles[0].replace('{z}', z).replace('{x}', Math.floor(X)).replace('{y}', Math.floor(Y)));
+      return typeof t === 'string' ? t : t[(Math.floor(Y % 1 * 256) * 256 + Math.floor(X % 1 * 256)) * 4 + 3] > 20 ? 'yes' : 'edge';
+    } catch { return 'unknown'; }
+  }));
+  return ['yes', 'unknown', 'edge', 'broken'].find(k => all.includes(k)) || 'edge';
+}
+
+let describing = 0;
+async function describe() {
+  const mine = ++describing, m = current, state = await drawnAt(m, here);
+  if (mine !== describing || !here) return;
+  $('status').textContent = {
+    yes: m.year ? `You are standing in ${m.year}` : 'You are standing on this map',
+    edge: `You are beyond the edge of ${m.year ? `the ${m.year}` : 'this'} map`,
+    broken: 'This map will not load, so you are seeing today’s streets',
+    unknown: 'This map is not loading. Check your signal',
+  }[state];
 }
 
 // Maps worth offering at a place: people's own and found ones first, then London in detail or Britain in general
@@ -112,10 +149,15 @@ function listMaps() {
 map.on('moveend', () => { listMaps(); store1.set('lastplace', spot()); });
 
 // On arriving somewhere the current map does not reach, open one that does
-function settle() {
-  const best = covers(current, here) ? current : mapsAt(here).sort((a, b) => !!(b.own || b.found) - !!(a.own || a.found))[0];
-  if (best) { if (best !== current) choose(best); return; }
-  $('status').textContent = 'No old map here yet. Tap “+ Map” to add one';
+async function settle() {
+  const p = here, first = current, others = mapsAt(p).filter(m => m !== first).sort((a, b) => !!(b.own || b.found) - !!(a.own || a.found));
+  for (const m of [first, ...others]) {
+    const state = await drawnAt(m, p);
+    if (current !== first || watch === null) return; // the walker has chosen for themselves
+    if (state === 'yes') { if (m !== current) choose(m); return; }
+    if (state === 'unknown') return; // no signal, so leave things be
+  }
+  describing++; $('status').textContent = 'No old map here yet. Tap “+ Map” to add one';
   listMaps();
 }
 
