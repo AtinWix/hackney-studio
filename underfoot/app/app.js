@@ -7,7 +7,6 @@ const MAPS = [
   { year: '1830', title: "Greenwoods' London", ids: [44862, 44861, 44858, 44843, 44836, 44798], bbox: [-0.1975, 51.4637, 0.0128, 51.5502] },
   { year: '1850', title: 'Ordnance Survey, 1848 to 1851', nls: 'os/town-england/London-5280', maxzoom: 18, bbox: [-0.3766, 51.3745, 0.1239, 51.6130] },
   { year: '1870', title: 'Ordnance Survey, some areas missing', nls: 'os/town-england/London-1870s', maxzoom: 20, bbox: [-0.2596, 51.4407, 0.0491, 51.5752] },
-  { year: '1888', title: "Stanford's London", ids: [95353], bbox: [-0.3131, 51.3975, 0.1658, 51.5968] },
   { year: '1895', title: 'Ordnance Survey, every building', nls: 'london_1890s', maxzoom: 21, bbox: [-0.3707, 51.3480, 0.1046, 51.6159] },
   { year: '1899', title: "Charles Booth's poverty map", ids: [105588, 105593, 105585], bbox: [-0.1458, 51.4980, -0.0151, 51.5688] },
   { year: '1914', title: 'Ordnance Survey, about 1914', nls: '25_inch/london', maxzoom: 18, bbox: [-0.3719, 51.3469, 0.1197, 51.6397] },
@@ -19,7 +18,6 @@ MAPS.forEach(m => { m.key = m.year; m.london = true; });
 const BRITAIN = { bbox: [-8.7, 49.85, 1.8, 60.9], not: ([x, y]) => (x < -5.3 && y > 51 && y < 55.35) || (x > 0.95 && y < 50.88) };
 MAPS.push(
   { ...BRITAIN, key: 'gb1890s', year: '1890s', title: 'Ordnance Survey six-inch, 1888 to 1913', nls: 'os/6inchsecond', maxzoom: 17 },
-  { ...BRITAIN, key: 'gb1900', year: '1900', title: 'Ordnance Survey one-inch, about 1900', nls: '1inch_2nd_ed', maxzoom: 16 },
   { ...BRITAIN, key: 'gb1950s', year: '1950s', title: 'Ordnance Survey, 1949 to 1970', nls: 'os/britain10knatgrid', maxzoom: 16 },
 );
 const store1 = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -124,9 +122,19 @@ function mapsAt(p) {
   const all = MAPS.filter(m => covers(m, p)), london = all.some(m => m.london);
   return all.filter(m => !(london && m.not));
 }
+// Take maps with nothing drawn at this spot off the strip (outlines are only rough boxes)
+let sifting = 0;
+async function sift() {
+  const mine = ++sifting, p = spot();
+  if (map.getZoom() < 14) return;
+  const near = MAPS.filter(m => !m.own && covers(m, p)), looks = await Promise.all(near.map(m => drawnAt(m, p)));
+  if (mine !== sifting) return;
+  near.forEach((m, i) => { m.blank = looks[i] === 'edge' || looks[i] === 'broken'; });
+  listMaps();
+}
 let listed = '';
 function listMaps() {
-  const local = mapsAt(spot());
+  const local = mapsAt(spot()).filter(m => !m.blank);
   if (!local.includes(current)) local.push(current);
   const when = m => parseInt(m.year) || 9999;
   local.sort((a, b) => when(a) - when(b));
@@ -147,7 +155,8 @@ function listMaps() {
     $('maps').append(b);
   }
 }
-map.on('moveend', () => { listMaps(); store1.set('lastplace', spot()); });
+let siftSoon = 0;
+map.on('moveend', () => { listMaps(); store1.set('lastplace', spot()); clearTimeout(siftSoon); siftSoon = setTimeout(sift, 700); });
 
 // On arriving somewhere the current map does not reach, open one that does
 async function settle() {
@@ -241,7 +250,7 @@ $('morebtn').onclick = () => { more.hidden = false; };
 more.addEventListener('click', e => { if (!e.target.closest('.toggle')) shutMore(); });
 map.on('click', shutMore); map.on('dragstart', shutMore);
 
-map.on('load', () => choose(mapsAt(map.getCenter().toArray())[0] || current));
+map.on('load', () => { choose(mapsAt(map.getCenter().toArray())[0] || current); sift(); });
 
 // Lost streets drawn over whichever map is showing, with names that appear when close in
 const toLngLat = (a, [x, z]) => [a.at[0] + x / (111320 * Math.cos(a.at[1] * Math.PI / 180)), a.at[1] - z / 111270];

@@ -28,6 +28,7 @@
 <div id="tools">
   <button id="walk">Find me</button>
   <button id="raisebtn">See it in 3D</button>
+  <button id="storybtn" aria-haspopup="dialog">Stories</button>
   <button id="morebtn" aria-haspopup="dialog">More</button>
   <label><span>Old map</span><input id="fade" type="range" min="0" max="100" value="0" aria-label="Fade between the old map and today"><span>Today</span></label>
 </div>
@@ -38,7 +39,7 @@
   <button id="editmap" hidden><b></b><small></small></button>
   <button id="sendmap" hidden><b>Send this map</b><small>Pass it to a friend, already lined up</small></button>
   <button id="turn" class="toggle" aria-pressed="true"><b>Turn the map as I turn</b><small>Off keeps north at the top</small></button>
-  <button id="pins" class="toggle" aria-pressed="true"><b>Mark lost places on the map</b><small>The red pins and streets</small></button>
+  <button id="pins" class="toggle" aria-pressed="true"><b>Mark places on the map</b><small>Lost buildings, streets and local stories</small></button>
   <button id="moreclose">Close</button>
 </section>
 
@@ -56,6 +57,20 @@
   <p id="foundnote" role="status"></p>
   <ul id="found"></ul>
   <button id="undated" hidden></button>
+</section>
+
+<section id="stories" hidden role="dialog" aria-label="Local stories">
+  <div id="storyhead"><button id="storyback" hidden>Back</button><h2 id="storytitle" tabindex="-1">Local stories</h2><button id="storyclose">Close</button></div>
+  <div id="storybody">
+    <div id="storylist">
+      <p id="storynote" role="status"></p>
+      <div class="row" id="storykinds"><button data-kind="" aria-pressed="true">All</button><button data-kind="court" aria-pressed="false">Court cases</button><button data-kind="paper" aria-pressed="false">Newspapers</button></div>
+      <ul id="storyitems"></ul>
+      <button id="storymore" hidden>Show more</button>
+      <p id="storyfoot"></p>
+    </div>
+    <article id="story" hidden></article>
+  </div>
 </section>
 
 <section id="lineup" hidden role="dialog" aria-label="Line up the map">
@@ -110,6 +125,7 @@
 <script src="lostdata.js"></script>
 <script src="app.js"></script>
 <script src="mymaps.js"></script>
+<script src="stories.js"></script>
 <script type="module" src="lost.js"></script>
 <script type="module" src="wallpaper.js"></script>
 </body>

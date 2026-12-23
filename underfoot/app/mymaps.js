@@ -153,6 +153,11 @@
   ];
   const yearIn = text => (text.match(/(?<!\d)(1[4-9]\d\d)(?!\d)/g) || []).map(Number).find(y => y <= 1975);
   const tidy = t => t.replace(/^File:/, '').replace(/\.(jpe?g|png|tiff?|gif|webp)$/i, '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) || 'Untitled map';
+  // Is it a map you could walk by? Not one of drains, railways or boundaries, not a modern one, and with streets
+  // drawn finely enough: a dot on the scan may cover 4 metres of ground at most.
+  const NOT_STREETS = /sewer|drain|railway|\btrain|\btrams?\b|tramway|transit|transportation|underground|\btube\b|metro\b|bahn\b|boundar|\bcable|voltage|housing|toll ?gate|playhouse|\bbomb|damage|illustrated|stadium|location map|openstreetmap|\bosm\b|londinium|roman |before ?houses|geolog|admiralty|\bchart\b|germania|akzise|stadtviertel|old gates|\b(19(7[6-9]|[89]\d)|20[0-3]\d)\b/i;
+  const groundPerDot = (b, w, h) => w && h ? Math.sqrt((b[2] - b[0]) * 111320 * Math.cos((b[1] + b[3]) / 2 * Math.PI / 180) * (b[3] - b[1]) * 111270 / (w * h)) : 0;
+  const walkable = (title, about, b, w, h) => !NOT_STREETS.test(title.replace(/[_-]+/g, ' ')) && !/sewer|drainage/i.test(about || '') && groundPerDot(b, w, h) <= 4;
   let search = 0;
   async function find() {
     const mine = ++search, at = spot(), note = $('foundnote'), d = .35;
@@ -164,8 +169,8 @@
       const rest = await Promise.all([...Array(Math.max(0, more - 1))].map((_, i) => page(i + 2).catch(() => ({ data: [] }))));
       return [first, ...rest].flatMap(j => j.data).map(({ id, attributes: a }) => {
         const bbox = (a.bbox || '').split(',').map(Number), year = yearIn(a.date_depicted || '') || yearIn(a.title || '');
-        return { key: `lib${LIBRARIES.indexOf(lib)}-${id}`, found: true, year: year ? String(year) : '', title: tidy(a.title || ''), bbox, credit: lib.credit, from: lib.name, tiles: `${lib.site}/maps/tile/${id}/{z}/{x}/{y}.png` };
-      }).filter(m => m.bbox.length === 4 && m.bbox.every(Number.isFinite) && covers(m, at));
+        return { key: `lib${LIBRARIES.indexOf(lib)}-${id}`, found: true, year: year ? String(year) : '', title: tidy(a.title || ''), ok: +id !== 95353 && walkable(a.title || '', a.description, bbox, a.width, a.height), bbox, credit: lib.credit, from: lib.name, tiles: `${lib.site}/maps/tile/${id}/{z}/{x}/{y}.png` };
+      }).filter(m => m.bbox.length === 4 && m.bbox.every(Number.isFinite) && m.ok && covers(m, at));
     };
     const got = await Promise.allSettled(LIBRARIES.map(look));
     if (mine !== search) return;
@@ -356,7 +361,17 @@
   // ---------- Bring back what was added before ----------
   (async () => {
     await loaded;
-    await Promise.all(store1.get('found', []).map(async m => { // leave out any whose picture the library has lost
+    // Maps saved before unsuitable ones were left out: look each up once and drop those
+    const kept = await Promise.all(store1.get('found', []).map(async m => {
+      if (m.ok) return m;
+      try {
+        const [, site, id] = m.tiles.match(/^(https:\/\/[^/]+)\/maps\/tile\/(\d+)/);
+        const a = (await (await fetch(`${site}/api/v1/maps/${id}`, { signal: AbortSignal.timeout?.(12000) })).json()).data.attributes;
+        return walkable(a.title || '', a.description, m.bbox, a.width, a.height) ? { ...m, ok: true } : null;
+      } catch { return NOT_STREETS.test(m.title.replace(/[_-]+/g, ' ')) ? null : m; }
+    }));
+    store1.set('found', kept.filter(Boolean));
+    await Promise.all(kept.filter(Boolean).map(async m => { // leave out any whose picture the library has lost
       const middle = [(m.bbox[0] + m.bbox[2]) / 2, (m.bbox[1] + m.bbox[3]) / 2];
       if (await drawnAt(m, middle) !== 'broken') try { await showFound(m); } catch {}
     }));
