@@ -253,7 +253,7 @@ function guest_(q) {
       notify_('Heating boost', b.name + ' turned the heating on until ' + fmt_(until, 'HH:mm') + '.');
     } else if (q.action === 'stop') {
       var on = running_();
-      if (on && on.id !== b.id) throw new Error('Your host has the heating on just now.');
+      if (on && on.id === 'host') throw new Error('Your host has the heating on just now.');
       if (on) {
         stop_(on);
         if (load_('BOOST', null)) throw new Error('The heating could not be turned off just now. It will keep trying every minute.');
@@ -335,7 +335,7 @@ function add_(list, name, from, to) {
   list.push(b);
   return b;
 }
-function hostAdd(name, from, to) {
+function hostAdd(name, from, to) { // stays may overlap: several guests can have access at once
   hostOnly_();
   locked_(function () {
     var shape = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/;
@@ -344,7 +344,6 @@ function hostAdd(name, from, to) {
     var a = local_(from.replace('T', ' ')), z = local_(to.replace('T', ' '));
     if (z <= a || z <= now_()) throw new Error('Checkout must be after check-in and in the future.');
     var list = load_('BOOKINGS', []);
-    if (list.some(function (b) { return a < b.to && z > b.from; })) throw new Error('Those times overlap another booking.');
     add_(list, name, a, z);
     save_('BOOKINGS', list);
   });
@@ -390,7 +389,6 @@ function airbnbSync(stays) {
       var name = String(s.name || '').trim().slice(0, 40);
       if (to <= now_() || to <= from) return;
       var b = list.filter(function (x) { return x.code === s.code; })[0];
-      if (list.some(function (x) { return x !== b && x.code === undefined && from < x.to && to > x.from; })) return; // already added by hand
       if (!b) {
         b = add_(list, name || 'Guest', from, to);
         b.code = s.code;

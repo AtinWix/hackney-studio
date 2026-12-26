@@ -10,3 +10,5 @@ Lets a guest warm the studio for one hour at a time, as often as they like, or b
 For arrivals from April to October no email is sent. The link is still made and waits on the host page in case of cold weather (`OFF_FROM_MONTH`, `OFF_TO_MONTH`).
 
 No passwords or keys belong in this folder. They are kept in the script's Script Properties.
+
+Stays may overlap, so several guests can have access at once. They share one heating: any of them can turn a boost off.
