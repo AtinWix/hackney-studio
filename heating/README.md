@@ -1,6 +1,6 @@
 # Guest Heating
 
-Lets a guest warm the studio for one hour, or book a morning hour, during their stay only.
+Lets a guest warm the studio for one hour at a time, as often as they like, or book a morning hour, during their stay only.
 
 - `index.html`: guest page, at https://studio.atin.co.uk/heating/
 - `privacy.html`: privacy page, also given to Google

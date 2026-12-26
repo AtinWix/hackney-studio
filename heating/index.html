@@ -111,9 +111,8 @@ function draw(s) {
   $("room").textContent = typeof s.room === "number" ? `The room is ${s.room.toFixed(1)}°C` : "";
   $("boost").textContent = on ? "Turn heating off" : "Heat for 1 hour";
   $("boost").classList.toggle("off", on);
-  $("boost").disabled = !on && s.left < 1;
   $("left").textContent = `Warms the studio to ${s.boostC}°C, then goes back to ${s.backgroundC}°C. ` +
-    (s.left > 0 ? `${s.left} ${s.left === 1 ? "boost" : "boosts"} left today.` : "No boosts left today – please message your host if you're cold.");
+    "Still cold when the hour is up? Just press again.";
   $("unset").hidden = !!s.morning || s.canMorning === false;
   $("nomorning").hidden = !!s.morning || s.canMorning !== false;
   $("isset").hidden = !s.morning;

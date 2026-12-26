@@ -8,8 +8,7 @@
 var PAGE_URL = 'https://studio.atin.co.uk/heating/';
 var BOOST_C = 20;
 var BACKGROUND_C = 16;
-var BOOST_MIN = 60;
-var MAX_BOOSTS_A_DAY = 6;                  // per booking; the morning hour is extra
+var BOOST_MIN = 60;                         // one press; guests can press again when it ends, with no daily limit
 var MORNING_FROM = '05:00', MORNING_TO = '09:00';
 var MAX_WRONG_PINS = 20;                   // per hour, everyone together
 var AIRBNB_FROM = '14:00', AIRBNB_TO = '10:00'; // heating hours for Airbnb stays: an hour before check-in, to checkout morning
@@ -249,13 +248,9 @@ function guest_(q) {
     var list = load_('BOOKINGS', []), b = current_(find(list));
     if (q.action === 'boost') {
       if (running_()) throw new Error('The heating is already on.');
-      var today = fmt_(now_(), 'yyyy-MM-dd');
-      if (b.day !== today) { b.day = today; b.used = 0; }
-      if (b.used >= MAX_BOOSTS_A_DAY) throw new Error('Today\'s boosts are all used. Please message your host if you are cold.');
-      startBoost_(b.id, b.name, Math.min(b.to, now_() + BOOST_MIN * MIN));
-      b.used++;
-      save_('BOOKINGS', list);
-      notify_('Heating boost', b.name + ' turned the heating on. Boost ' + b.used + ' of ' + MAX_BOOSTS_A_DAY + ' today.');
+      var until = Math.min(b.to, now_() + BOOST_MIN * MIN);
+      startBoost_(b.id, b.name, until);
+      notify_('Heating boost', b.name + ' turned the heating on until ' + fmt_(until, 'HH:mm') + '.');
     } else if (q.action === 'stop') {
       var on = running_();
       if (on && on.id !== b.id) throw new Error('Your host has the heating on just now.');
@@ -279,10 +274,9 @@ function guest_(q) {
   });
 }
 function state_(b) {
-  var r = running_(), used = b.day === fmt_(now_(), 'yyyy-MM-dd') ? b.used : 0;
+  var r = running_();
   return {
     name: b.name, checkout: nice_(b.to), room: room_(), boostC: BOOST_C, backgroundC: BACKGROUND_C,
-    left: MAX_BOOSTS_A_DAY - used,
     canMorning: local_(fmt_(now_() + DAY, 'yyyy-MM-dd') + ' ' + MORNING_FROM) < b.to || now_() < local_(fmt_(now_(), 'yyyy-MM-dd') + ' ' + MORNING_TO),
     on: r ? { until: fmt_(r.until, 'HH:mm'), ms: r.until - now_() } : null,
     morning: b.morning ? { time: fmt_(b.morning, 'HH:mm'), text: nice_(b.morning) } : null
