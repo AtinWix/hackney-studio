@@ -16,7 +16,7 @@ label{display:block;margin:10px 0 4px;font-weight:bold}
 input,textarea{width:100%;font:inherit;padding:10px;border:1px solid #8d8378;border-radius:8px;background:#fff}
 textarea{height:300px;font-size:15px}
 button,.btn{display:inline-block;font:inherit;font-weight:bold;min-height:46px;padding:10px 16px;margin:10px 8px 0 0;border:0;border-radius:10px;background:#1f3d33;color:#fff;text-decoration:none;cursor:pointer}
-.plain{background:#ece5db;color:#1d1a17}button:disabled{opacity:.5}
+.hot{background:#a8432c}.plain{background:#ece5db;color:#1d1a17}button:disabled{opacity:.5}
 #note{white-space:pre-wrap;font-weight:bold;color:#a8432c}
 .over{opacity:.55}
 .logo{display:flex;align-items:center;gap:4px;white-space:nowrap;font-weight:bold}.logo small{font-weight:normal;margin-left:4px}
@@ -27,19 +27,20 @@ button,.btn{display:inline-block;font:inherit;font-weight:bold;min-height:46px;p
 <main class="in">
 <p id="note" role="status"><?= note ?></p>
 <div class="card"><b>Nest:</b> <span id="nest">Checking…</span><br><b>Boost:</b> <span id="on">…</span><br>
-<button id="stop" class="plain">Stop boost</button><button id="test" class="plain">10-minute test</button><button id="again" class="plain">Refresh</button></div>
-<h2>New booking</h2>
+<button id="heat" class="hot">Heat for 1 hour</button><button id="normal" class="plain">Back to 16°C</button><button id="eco" class="plain">Eco on</button><button id="again" class="plain">Refresh</button></div>
+<h2>Invite someone</h2>
 <form class="card" id="f">
-<label for="name">Guest's first name</label><input id="name" maxlength="40" required autocomplete="off">
-<label for="from">Works from</label><input id="from" type="datetime-local" required>
-<label for="to">Stops</label><input id="to" type="datetime-local" required>
-<p>Airbnb guests are added for you. Add anyone else here, or they could arrive to a cold studio: Eco goes on when a stay ends and comes off 3 hours before the next one starts.</p>
-<button>Create link and PIN</button></form>
-<h2>Bookings</h2><div id="list"></div>
+<label for="name">First name</label><input id="name" maxlength="40" required autocomplete="off">
+<label for="from">Can use it from</label><input id="from" type="datetime-local" required>
+<label for="to">Until</label><input id="to" type="datetime-local" required>
+<button>Make their link</button>
+<p>Airbnb guests are added for you. Add anyone else who is staying, or they could arrive to a cold studio: Eco goes on when a stay ends and comes off 3 hours before the next one starts.</p></form>
+<h2>People with access</h2><div id="list"></div>
 <h2>Nest sign-in</h2><p>Only needed if you get an email saying the app cannot reach the Nest.</p>
-<a class="btn plain" href="<?= link ?>">Connect to Nest</a>
+<a class="btn plain" href="<?= link ?>">Connect to Nest</a><button id="test" class="plain">10-minute test</button>
 </main>
 <script>
+var staying = '', known = null, fresh = null; // fresh = the card just added
 var $ = function (id) { return document.getElementById(id); };
 function busy(on) { document.querySelectorAll('button').forEach(function (b) { b.disabled = on; }); }
 function run(fn, args, done) {
@@ -50,11 +51,15 @@ function run(fn, args, done) {
 }
 function el(tag, text, cls) { var x = document.createElement(tag); x.textContent = text || ''; if (cls) x.className = cls; return x; }
 function draw(s) {
+  staying = s.staying;
+  delete $('eco').dataset.sure; $('eco').textContent = 'Eco on';
   $('nest').textContent = s.nest;
   $('on').textContent = s.on || 'off';
   $('list').textContent = s.bookings.length ? '' : 'None yet.';
+  fresh = null;
   s.bookings.forEach(function (b) {
     var c = el('div', '', 'card' + (b.over ? ' over' : ''));
+    if (known && known.indexOf(b.id) < 0) fresh = c;
     c.append(el('b', b.name), el('div', b.when));
     if (!b.over) {
       var t = el('textarea'); t.value = b.message; t.readOnly = true; t.setAttribute('aria-label', 'Message for ' + b.name);
@@ -67,19 +72,32 @@ function draw(s) {
       };
       var wa = el('a', 'Send by WhatsApp', 'btn'); // opens WhatsApp with the message typed; the host picks the person
       wa.href = 'https://wa.me/?text=' + encodeURIComponent(b.message); wa.target = '_blank'; wa.rel = 'noopener';
-      var no = el('button', 'Cancel booking', 'plain');
+      var no = el('button', 'Remove access', 'plain');
       no.onclick = function () { // two taps, as browsers may block pop-up questions here
-        if (no.dataset.sure) run('hostCancel', [b.id]); else { no.dataset.sure = 1; no.textContent = 'Tap again to cancel'; }
+        if (no.dataset.sure) run('hostCancel', [b.id]); else { no.dataset.sure = 1; no.textContent = 'Tap again to remove'; }
       };
       c.append(t, wa, copy, pin, no);
     }
     $('list').append(c);
   });
+  known = s.bookings.map(function (b) { return b.id; });
 }
-$('stop').onclick = function () { run('hostStop'); };
+$('heat').onclick = function () { run('hostBoost'); };
+$('normal').onclick = function () { run('hostNormal'); };
+$('eco').onclick = function () { // a second tap is needed while someone is staying
+  var e = $('eco');
+  if (staying && !e.dataset.sure) { e.dataset.sure = 1; e.textContent = staying + ' is staying. Tap again for Eco'; return; }
+  run('hostEco');
+};
+function times() { // now until 10am tomorrow, ready to change
+  function put(id, d) { $(id).value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
+  var a = new Date(), z = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1, 10);
+  put('from', a); put('to', z);
+}
+times();
 $('test').onclick = function () { run('hostTest'); };
 $('again').onclick = function () { run('hostState'); };
-$('f').onsubmit = function (e) { e.preventDefault(); run('hostAdd', [$('name').value, $('from').value, $('to').value], function () { $('f').reset(); }); };
+$('f').onsubmit = function (e) { e.preventDefault(); run('hostAdd', [$('name').value, $('from').value, $('to').value], function () { $('f').reset(); times(); if (fresh) fresh.scrollIntoView({ block: 'start' }); }); };
 google.script.run.withSuccessHandler(draw).withFailureHandler(function (e) { $('note').textContent = e.message; }).hostState();
 </script>
 </body>

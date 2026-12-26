@@ -341,13 +341,14 @@ function hostOnly_() { if (!isHost_()) throw new Error('Host only.'); }
 function hostState() {
   hostOnly_();
   ensureTimer_();
-  var s = { bookings: [], nest: '', on: '' }, r = load_('BOOST', null);
+  var s = { bookings: [], nest: '', on: '', staying: '' }, r = load_('BOOST', null);
   if (r) s.on = r.until > now_() ? r.name + ' until ' + fmt_(r.until, 'HH:mm') : 'Finishing: going back to ' + BACKGROUND_C + '°C';
   try {
     var t = thermostat_();
     s.nest = (t.online ? '' : 'OFFLINE. ') + 'Room ' + (typeof t.room === 'number' ? t.room.toFixed(1) + '°C' : '?') +
       (t.mode !== 'HEAT' ? ', mode ' + t.mode : t.eco ? ', Eco on' : ', set to ' + Number(t.target).toFixed(1) + '°C');
   } catch (e) { s.nest = 'PROBLEM: ' + e.message; }
+  s.staying = load_('BOOKINGS', []).filter(function (b) { return b.from <= now_() && now_() < b.to; }).map(function (b) { return b.name; }).join(' and ');
   s.bookings = load_('BOOKINGS', []).sort(function (a, b) { return a.from - b.from; }).map(function (b) {
     return {
       id: b.id, name: b.name, when: nice_(b.from) + ' to ' + nice_(b.to) +
@@ -410,6 +411,25 @@ function hostStop() {
   hostOnly_();
   locked_(function () { var b = load_('BOOST', null); if (b) stop_(b); });
   return hostState();
+}
+function hostBoost() {
+  hostOnly_();
+  locked_(function () {
+    if (running_()) throw new Error('The heating is already on.');
+    startBoost_('host', 'You', now_() + BOOST_MIN * MIN, true);
+  });
+  return hostState();
+}
+function hostNormal() { hostOnly_(); locked_(function () { setTarget_(quiet_(), BACKGROUND_C); }); return hostState(); }
+function hostEco() { hostOnly_(); locked_(function () { var s = quiet_(); if (!s.eco) eco_(s); }); return hostState(); }
+function quiet_() { // ends any boost, then gives the thermostat ready for a change by hand
+  var b = load_('BOOST', null);
+  if (b) stop_(b);
+  if (load_('BOOST', null)) throw new Error('The heating could not be changed just now. It will keep trying to go back to ' + BACKGROUND_C + '°C.');
+  var s = thermostat_();
+  if (!s.online) throw new Error('The thermostat is offline just now.');
+  if (s.mode !== 'HEAT') throw new Error('The thermostat is not set to Heat. Please change that in the Google Home app.');
+  return s;
 }
 function stop_(b) { b.until = now_(); save_('BOOST', b); minder_(); }
 function hostTest() {
@@ -481,5 +501,5 @@ function doGet(e) {
   var t = HtmlService.createTemplateFromFile('Host');
   t.note = note;
   t.link = link;
-  return t.evaluate().setTitle('Heating – host').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  return t.evaluate().setTitle('Heating').setFaviconUrl(PAGE_URL + 'icon.png').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
