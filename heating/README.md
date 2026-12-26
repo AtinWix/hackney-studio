@@ -12,3 +12,5 @@ For arrivals from April to October no email is sent. The link is still made and 
 No passwords or keys belong in this folder. They are kept in the script's Script Properties.
 
 Stays may overlap, so several guests can have access at once. They share one heating: any of them can turn a boost off.
+
+Between guests the script puts the Nest on Eco. It takes it off 3 hours before the next stay starts (`WARM_UP_H`), and skips Eco when the gap is short (`SHORT_GAP_H`). It acts only at those moments, so changes made by hand are left alone. The Eco temperature itself is set on the Nest.

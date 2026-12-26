@@ -13,6 +13,8 @@ var MORNING_FROM = '05:00', MORNING_TO = '09:00';
 var MAX_WRONG_PINS = 20;                   // per hour, everyone together
 var AIRBNB_FROM = '14:00', AIRBNB_TO = '10:00'; // heating hours for Airbnb stays: an hour before check-in, to checkout morning
 var OFF_FROM_MONTH = 4, OFF_TO_MONTH = 10;  // arrivals April to October: link is made but not emailed; it waits on the host page
+var WARM_UP_H = 3;                         // hours before check-in that Eco goes off
+var SHORT_GAP_H = 6;                       // no Eco if the next warm-up is this soon after checkout
 var KEEP_DAYS = 7;                         // booking details are deleted this long after checkout
 
 var TZ = 'Europe/London';
@@ -104,6 +106,7 @@ function setTarget_(s, celsius) {
   }
   command_(s, 'ThermostatTemperatureSetpoint.SetHeat', { heatCelsius: celsius });
 }
+function eco_(s) { command_(s, 'ThermostatEco.SetMode', { mode: 'MANUAL_ECO' }); }
 function room_() {
   var c = CacheService.getScriptCache().get('ROOM');
   if (c) return Number(c);
@@ -111,7 +114,7 @@ function room_() {
 }
 
 // ---------- boosts ----------
-// BOOST = {id, name, until, checked, failing, told}. It stays saved until the heating is confirmed back down.
+// BOOST = {id, name, until, eco, checked, failing, told}. eco: Eco was on beforehand. It stays saved until the heating is confirmed back down.
 function running_() { var b = load_('BOOST', null); return b && b.until > now_() ? b : null; }
 
 function startBoost_(id, name, until, force) {
@@ -121,7 +124,7 @@ function startBoost_(id, name, until, force) {
   if (!force && !load_('BOOST', null) && !s.eco && s.target >= BOOST_C - 0.3) {
     throw new Error('The heating is already set to ' + BOOST_C + '°C.');
   }
-  var b = { id: id, name: name, until: until, checked: now_() };
+  var b = { id: id, name: name, until: until, eco: s.eco, checked: now_() };
   save_('BOOST', b); // saved first, so tick() tidies up whatever happens next
   try { setTarget_(s, BOOST_C); } catch (e) {
     b.until = now_();
@@ -136,7 +139,10 @@ function minder_() {
     if (now_() >= b.until) {
       var s = thermostat_();
       if (!s.online) throw new Error('The thermostat is offline.');
-      if (s.mode === 'HEAT') setTarget_(s, BACKGROUND_C);
+      if (s.mode === 'HEAT') {
+        setTarget_(s, BACKGROUND_C);
+        if (b.eco && props_().getProperty('STAGE') === 'empty') eco_(s); // a host test between guests
+      }
       save_('BOOST', null);
       if (b.told) notify_('Heating is back to normal', 'The heating has now been put back to ' + BACKGROUND_C + '°C.');
       return;
@@ -175,6 +181,47 @@ function mornings_(list) {
   });
   if (changed) save_('BOOKINGS', list);
 }
+// ---------- between guests ----------
+// Eco goes on at checkout and off before the next check-in. It acts only at those moments,
+// so anything the host changes by hand in between is left alone.
+function stage_(list) {
+  if (load_('BOOST', null)) return; // let a boost finish first
+  var was = props_().getProperty('STAGE'), hours = WARM_UP_H + (was === 'guest' ? SHORT_GAP_H : 0);
+  var due = list.filter(function (b) { return b.from - hours * 60 * MIN <= now_() && now_() < b.to; })
+    .sort(function (a, b) { return a.from - b.from; })[0];
+  var stage = due ? 'guest' : 'empty';
+  if (stage === was) return;
+  if (!was && !due) { props_().setProperty('STAGE', stage); return; } // first run: someone may be staying who is not listed
+  var quiet = offSeason_({ from: now_() }), off = false; // no Eco emails in the warm months
+  try {
+    var s = thermostat_();
+    if (!s.online) throw new Error('The thermostat is offline.');
+    off = s.mode !== 'HEAT'; // the host has switched the heating off, so leave it off
+    if (off) { /* nothing to change */ }
+    else if (due) setTarget_(s, BACKGROUND_C);
+    else if (!s.eco) eco_(s);
+  } catch (e) {
+    var f = load_('STAGEFAIL', { since: now_() });
+    if (!quiet && !f.told && now_() - f.since >= 10 * MIN) {
+      f.told = true;
+      notify_(due ? 'Heating is not ready for ' + due.name : 'Heating could not go onto Eco',
+        e.message + '\n\nThe app is still trying. You may want to do it yourself in the Google Home app.');
+    }
+    save_('STAGEFAIL', f);
+    return;
+  }
+  save_('STAGEFAIL', null);
+  props_().setProperty('STAGE', stage);
+  if (quiet) return;
+  if (off) {
+    if (due) notify_('Heating is switched off for ' + due.name, 'The thermostat is not set to Heat, so boosts will not work. Please set it to Heat in the Google Home app.');
+  } else if (due) notify_('Heating is ready for ' + due.name, 'Eco is off and the studio is set to ' + BACKGROUND_C + '°C.');
+  else {
+    var next = list.filter(function (b) { return b.from > now_(); }).sort(function (a, b) { return a.from - b.from; })[0];
+    notify_('Heating is now on Eco', (next ? 'It will warm up for ' + next.name + ', who arrives ' + nice_(next.from) + '.'
+      : 'No later booking has been entered, so it will STAY on Eco. Add the next guest on your host page:\n' + need_('WEB_APP_URL')));
+  }
+}
 function daily_(list) {
   var today = fmt_(now_(), 'yyyy-MM-dd');
   if (props_().getProperty('DAILY') === today || Number(fmt_(now_(), 'H')) < 10) return;
@@ -191,6 +238,7 @@ function tick() {
     var list = load_('BOOKINGS', []);
     mornings_(list);
     minder_();
+    stage_(list);
     daily_(list);
   });
 }
