@@ -12,6 +12,7 @@ var BOOST_MIN = 60;
 var MAX_BOOSTS_A_DAY = 6;                  // per booking; the morning hour is extra
 var MORNING_FROM = '05:00', MORNING_TO = '09:00';
 var MAX_WRONG_PINS = 20;                   // per hour, everyone together
+var AIRBNB_FROM = '15:00', AIRBNB_TO = '10:00'; // heating hours for Airbnb stays, on arrival and checkout days
 var KEEP_DAYS = 7;                         // booking details are deleted this long after checkout
 
 var TZ = 'Europe/London';
@@ -218,7 +219,7 @@ function doPost(e) {
 }
 function out_(message) { var e = new Error(message); e.signedOut = true; return e; }
 function current_(b) {
-  if (!b || now_() >= b.to) throw out_('This stay has ended, so the heating link has been switched off.');
+  if (!b || now_() >= b.to) throw out_('Your heating control has now finished. Thank you for staying.');
   if (now_() < b.from) throw new Error('Your heating control starts on ' + nice_(b.from) + '.');
   return b;
 }
@@ -259,7 +260,7 @@ function guest_(q) {
       if (!/^\d\d:(00|15|30|45)$/.test(time) || time < MORNING_FROM || time > MORNING_TO) throw new Error('Please choose a time from the list.');
       var at = local_(fmt_(now_(), 'yyyy-MM-dd') + ' ' + time);
       if (at <= now_()) at = local_(fmt_(now_() + DAY, 'yyyy-MM-dd') + ' ' + time);
-      if (at >= b.to) throw new Error('That is after checkout.');
+      if (at >= b.to) throw new Error('That is after your heating control finishes.');
       b.morning = at; delete b.why;
       save_('BOOKINGS', list);
     } else if (q.action === 'cancelMorning') {
@@ -299,13 +300,25 @@ function hostState() {
   s.bookings = load_('BOOKINGS', []).sort(function (a, b) { return a.from - b.from; }).map(function (b) {
     return {
       id: b.id, name: b.name, when: nice_(b.from) + ' to ' + nice_(b.to), over: b.to <= now_(),
-      message: 'Hi ' + b.name + ', the studio heating keeps to about ' + BACKGROUND_C + '°C. To warm it to ' + BOOST_C +
-        '°C for an hour, even on your way back, open this link:\n' + PAGE_URL + '#k=' + b.key +
-        '\n\nYou can also set it the night before to come on in the morning. If a page asks for a PIN, yours is ' + b.pin +
-        '. It works from ' + nice_(b.from) + ' until ' + nice_(b.to) + '.'
+      message: message_(b)
     };
   });
   return s;
+}
+function message_(b) {
+  return 'Hi ' + (b.name === 'Guest' ? 'there' : b.name) + ', the studio heating keeps to about ' + BACKGROUND_C + '°C. To warm it to ' + BOOST_C +
+    '°C for an hour, even on your way back, open this link:\n' + PAGE_URL + '#k=' + b.key +
+    '\n\nYou can also set it the night before to come on in the morning. If a page asks for a PIN, yours is ' + b.pin +
+    '. It works from ' + nice_(b.from) + ' until ' + nice_(b.to) + '.';
+}
+function add_(list, name, from, to) {
+  var pin;
+  do { pin = String(parseInt(Utilities.getUuid().slice(0, 8), 16) % 1000000).padStart(6, '0'); }
+  while (list.some(function (b) { return b.pin === pin; }));
+  var b = { id: Utilities.getUuid().slice(0, 8), name: name, from: from, to: to, pin: pin,
+    key: (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '') };
+  list.push(b);
+  return b;
 }
 function hostAdd(name, from, to) {
   hostOnly_();
@@ -317,11 +330,7 @@ function hostAdd(name, from, to) {
     if (z <= a || z <= now_()) throw new Error('Checkout must be after check-in and in the future.');
     var list = load_('BOOKINGS', []);
     if (list.some(function (b) { return a < b.to && z > b.from; })) throw new Error('Those times overlap another booking.');
-    var pin;
-    do { pin = String(parseInt(Utilities.getUuid().slice(0, 8), 16) % 1000000).padStart(6, '0'); }
-    while (list.some(function (b) { return b.pin === pin; }));
-    list.push({ id: Utilities.getUuid().slice(0, 8), name: name, from: a, to: z, pin: pin,
-      key: (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '') });
+    add_(list, name, a, z);
     save_('BOOKINGS', list);
   });
   return hostState();
@@ -348,6 +357,49 @@ function hostTest() {
     startBoost_('host', 'Test', now_() + 10 * MIN, true);
   });
   return hostState();
+}
+
+// ---------- Airbnb ----------
+// Called every hour by the private "Guest Heating Airbnb" script, which uses this one as a library.
+// stays = every Airbnb booking now in the calendar feed: [{code, name, from: 'yyyy-MM-dd', to: 'yyyy-MM-dd'}]
+function airbnbSync(stays) {
+  hostOnly_();
+  var mail = [];
+  locked_(function () {
+    var list = load_('BOOKINGS', []), seen = {};
+    stays.forEach(function (s) {
+      if (!/^[A-Z0-9]{8,12}$/.test(s.code) || !/^\d{4}-\d\d-\d\d$/.test(s.from) || !/^\d{4}-\d\d-\d\d$/.test(s.to)) return;
+      seen[s.code] = true;
+      var from = local_(s.from + ' ' + AIRBNB_FROM), to = local_(s.to + ' ' + AIRBNB_TO);
+      var name = String(s.name || '').trim().slice(0, 40);
+      if (to <= now_() || to <= from) return;
+      var b = list.filter(function (x) { return x.code === s.code; })[0];
+      if (list.some(function (x) { return x !== b && x.code === undefined && from < x.to && to > x.from; })) return; // already added by hand
+      if (!b) {
+        b = add_(list, name || 'Guest', from, to);
+        b.code = s.code;
+        mail.push(['Heating link for ' + b.name + ', arriving ' + nice_(from), 'New Airbnb booking. Paste this into the Airbnb chat:\n\n' + message_(b)]);
+        return;
+      }
+      delete b.gone;
+      var named = name && b.name === 'Guest', moved = b.from !== from || b.to !== to;
+      if (named) b.name = name;
+      if (moved) { b.from = from; b.to = to; if (b.morning && b.morning >= to) delete b.morning; }
+      if (moved || named) mail.push([(moved ? 'New dates for ' : 'Name added for ') + b.name + '\'s heating link',
+        'The link and PIN are the same. Updated message for the Airbnb chat:\n\n' + message_(b)]);
+    });
+    // Cancelled: missing from the feed for 3 hours. Stays already under way are left alone, as the feed may drop them.
+    list = list.filter(function (b) {
+      if (!b.code || seen[b.code] || b.from <= now_()) return true;
+      b.gone = b.gone || now_();
+      if (now_() - b.gone < 180 * MIN) return true;
+      mail.push(['Heating link switched off for ' + b.name, 'The Airbnb booking for ' + nice_(b.from) + ' is no longer in your calendar.']);
+      return false;
+    });
+    save_('BOOKINGS', list);
+  });
+  mail.forEach(function (m) { notify_(m[0], m[1]); });
+  return mail.length;
 }
 
 // ---------- pages ----------

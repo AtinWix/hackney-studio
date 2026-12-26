@@ -54,7 +54,7 @@
 <footer><div class="in"><a href="privacy.html">Privacy</a><a href="https://studio.atin.co.uk/">Atin's Place</a></div></footer>
 <script>
 // The "Anyone" address of the Apps Script. Not a secret: it does nothing without a guest's key or PIN.
-const API = "";
+const API = "https://script.google.com/macros/s/AKfycbwAB_uICpoMndcnGlBhJmeWpYzDuYobjVtKLs1XFcjM88Lhgdc18v5AhxKGR0NfgMCPrw/exec";
 
 const $ = id => document.getElementById(id);
 let key = "", ends = 0, busy = false, last = null;
@@ -115,7 +115,7 @@ function draw(s) {
   $("unset").hidden = !!s.morning;
   $("isset").hidden = !s.morning;
   $("when").textContent = s.morning ? "Set for " + s.morning.text : "";
-  $("until").textContent = `Works until checkout, ${s.checkout}.`;
+  $("until").textContent = `Works until ${s.checkout}.`;
 }
 $("boost").onclick = () => send({ action: "boost", key });
 $("set").onclick = () => send({ action: "morning", key, time: $("time").value });
