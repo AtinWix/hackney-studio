@@ -27,3 +27,5 @@ label{font-weight:600}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
 footer{border-top:1px solid var(--line);padding:16px 0;font-size:15px}
 footer .in{display:flex;flex-wrap:wrap;gap:6px 20px}
+#msg{position:sticky;top:8px;z-index:2}
+.big.off{background:#1f3d33}

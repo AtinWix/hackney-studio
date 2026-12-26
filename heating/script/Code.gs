@@ -256,6 +256,13 @@ function guest_(q) {
       b.used++;
       save_('BOOKINGS', list);
       notify_('Heating boost', b.name + ' turned the heating on. Boost ' + b.used + ' of ' + MAX_BOOSTS_A_DAY + ' today.');
+    } else if (q.action === 'stop') {
+      var on = running_();
+      if (on && on.id !== b.id) throw new Error('Your host has the heating on just now.');
+      if (on) {
+        stop_(on);
+        if (load_('BOOST', null)) throw new Error('The heating could not be turned off just now. It will keep trying every minute.');
+      }
     } else if (q.action === 'morning') {
       var time = String(q.time);
       if (!/^\d\d:(00|15|30|45)$/.test(time) || time < MORNING_FROM || time > MORNING_TO) throw new Error('Please choose a time from the list.');
@@ -276,6 +283,7 @@ function state_(b) {
   return {
     name: b.name, checkout: nice_(b.to), room: room_(), boostC: BOOST_C, backgroundC: BACKGROUND_C,
     left: MAX_BOOSTS_A_DAY - used,
+    canMorning: local_(fmt_(now_() + DAY, 'yyyy-MM-dd') + ' ' + MORNING_FROM) < b.to || now_() < local_(fmt_(now_(), 'yyyy-MM-dd') + ' ' + MORNING_TO),
     on: r ? { until: fmt_(r.until, 'HH:mm'), ms: r.until - now_() } : null,
     morning: b.morning ? { time: fmt_(b.morning, 'HH:mm'), text: nice_(b.morning) } : null
   };

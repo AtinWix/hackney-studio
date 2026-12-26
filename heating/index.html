@@ -28,6 +28,7 @@
 </section>
 <section class="card">
 <h2>Morning heating</h2>
+<p id="nomorning" hidden>Not available, as your stay ends before the next morning.</p>
 <div id="unset"><label for="time">Heating comes on at</label>
 <select id="time"></select>
 <button type="button" id="set">Set morning heating</button></div>
@@ -66,7 +67,7 @@ for (let m = 300; m <= 540; m += 15) {
   $("time").add(new Option(t, t, t === "07:00", t === "07:00"));
 }
 
-function say(text) { $("msg").textContent = text; $("msg").hidden = !text }
+function say(text) { $("msg").textContent = text; $("msg").hidden = !text; if (text) $("msg").scrollIntoView({ block: "nearest" }) }
 function show(app) { $("app").hidden = !app; $("login").hidden = $("about").hidden = app }
 
 async function ask(body) {
@@ -106,18 +107,20 @@ function draw(s) {
   show(true);
   const on = ends > Date.now();
   $("hello").textContent = "Hello " + s.name;
-  $("now").textContent = (on ? `Heating on until ${s.on.until}` : "Boost is off");
+  $("now").textContent = (on ? `Heating on until ${s.on.until} (${Math.max(1, Math.ceil((ends - Date.now()) / 6e4))} min left)` : "Boost is off");
   $("room").textContent = typeof s.room === "number" ? `The room is ${s.room.toFixed(1)}°C` : "";
-  $("boost").textContent = on ? `On – ${Math.max(1, Math.ceil((ends - Date.now()) / 6e4))} min left` : "Heat for 1 hour";
-  $("boost").disabled = on || s.left < 1;
+  $("boost").textContent = on ? "Turn heating off" : "Heat for 1 hour";
+  $("boost").classList.toggle("off", on);
+  $("boost").disabled = !on && s.left < 1;
   $("left").textContent = `Warms the studio to ${s.boostC}°C, then goes back to ${s.backgroundC}°C. ` +
     (s.left > 0 ? `${s.left} ${s.left === 1 ? "boost" : "boosts"} left today.` : "No boosts left today – please message your host if you're cold.");
-  $("unset").hidden = !!s.morning;
+  $("unset").hidden = !!s.morning || s.canMorning === false;
+  $("nomorning").hidden = !!s.morning || s.canMorning !== false;
   $("isset").hidden = !s.morning;
-  $("when").textContent = s.morning ? "Set for " + s.morning.text : "";
+  $("when").textContent = s.morning ? "\u2713 Heating will come on " + s.morning.text : "";
   $("until").textContent = `Works until ${s.checkout}.`;
 }
-$("boost").onclick = () => send({ action: "boost", key });
+$("boost").onclick = () => send({ action: ends > Date.now() ? "stop" : "boost", key });
 $("set").onclick = () => send({ action: "morning", key, time: $("time").value });
 $("unsetb").onclick = () => send({ action: "cancelMorning", key });
 $("login").onsubmit = e => { e.preventDefault(); send({ action: "login", pin: $("pin").value }) };
