@@ -14,7 +14,7 @@ main{padding:16px}
 .card{background:#fff;border:1px solid #e6ddd2;border-radius:12px;padding:14px;margin:10px 0}
 label{display:block;margin:10px 0 4px;font-weight:bold}
 input,textarea{width:100%;font:inherit;padding:10px;border:1px solid #8d8378;border-radius:8px;background:#fff}
-textarea{height:210px;font-size:15px}
+textarea{height:300px;font-size:15px}
 button,.btn{display:inline-block;font:inherit;font-weight:bold;min-height:46px;padding:10px 16px;margin:10px 8px 0 0;border:0;border-radius:10px;background:#1f3d33;color:#fff;text-decoration:none;cursor:pointer}
 .plain{background:#ece5db;color:#1d1a17}button:disabled{opacity:.5}
 #note{white-space:pre-wrap;font-weight:bold;color:#a8432c}
@@ -59,11 +59,16 @@ function draw(s) {
       var t = el('textarea'); t.value = b.message; t.readOnly = true; t.setAttribute('aria-label', 'Message for ' + b.name);
       var copy = el('button', 'Copy message');
       copy.onclick = function () { t.select(); copy.textContent = document.execCommand('copy') ? 'Copied' : 'Press and hold to copy'; };
+      var pin = el('button', 'Copy PIN ' + b.pin, 'plain');
+      pin.onclick = function () { // copied through a spare box, as browsers block the clipboard here
+        var i = el('input'); i.value = b.pin; c.append(i); i.select();
+        pin.textContent = document.execCommand('copy') ? 'PIN copied' : 'PIN ' + b.pin; i.remove();
+      };
       var no = el('button', 'Cancel booking', 'plain');
       no.onclick = function () { // two taps, as browsers may block pop-up questions here
         if (no.dataset.sure) run('hostCancel', [b.id]); else { no.dataset.sure = 1; no.textContent = 'Tap again to cancel'; }
       };
-      c.append(t, copy, no);
+      c.append(t, copy, pin, no);
     }
     $('list').append(c);
   });

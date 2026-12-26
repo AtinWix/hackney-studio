@@ -201,8 +201,8 @@ function ensureTimer_() {
     ScriptApp.newTrigger('tick').timeBased().everyMinutes(1).create();
   }
 }
-function notify_(subject, text) { // an email problem must never stop the heating
-  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), subject, text); } catch (e) { console.error(e.message); }
+function notify_(subject, text, html) { // an email problem must never stop the heating
+  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), subject, text, html ? { htmlBody: html } : {}); } catch (e) { console.error(e.message); }
 }
 
 // ---------- guest door ----------
@@ -304,7 +304,7 @@ function hostState() {
     return {
       id: b.id, name: b.name, when: nice_(b.from) + ' to ' + nice_(b.to) +
         (b.code && offSeason_(b) ? '. Warm season: only send this if the weather turns cold.' : ''), over: b.to <= now_(),
-      message: message_(b)
+      message: message_(b), pin: b.pin
     };
   });
   return s;
@@ -312,8 +312,19 @@ function hostState() {
 function message_(b) {
   return 'Hi ' + (b.name === 'Guest' ? 'there' : b.name) + ', the studio heating keeps to about ' + BACKGROUND_C + '°C. To warm it to ' + BOOST_C +
     '°C for an hour, even on your way back, open this link:\n' + PAGE_URL + '#k=' + b.key +
-    '\n\nYou can also set it the night before to come on in the morning. If a page asks for a PIN, yours is ' + b.pin +
-    '. It works from ' + nice_(b.from) + ' until ' + nice_(b.to) + '.';
+    '\n\nYou can also set it the night before to come on in the morning.\n\nIf a page asks for a PIN, yours is:\n\n' + b.pin +
+    '\n\nIt all works from ' + nice_(b.from) + ' until ' + nice_(b.to) + '.';
+}
+// The same message laid out for email, with the PIN large and alone so it is easy to select. Emails cannot run a copy button.
+function mailHtml_(intro, b) {
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var parts = message_(b).split('\n\n' + b.pin + '\n\n');
+  function para(t) { return '<p style="margin:0 0 16px;white-space:pre-line">' + esc(t) + '</p>'; }
+  return '<div style="font:17px/1.5 Arial,sans-serif;color:#1d1a17;max-width:560px">' + para(intro) +
+    '<p style="margin:0 0 20px"><a href="' + esc(need_('WEB_APP_URL')) + '" style="display:inline-block;background:#1f3d33;color:#fff;' +
+    'padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Open host page to copy it in one tap</a></p>' +
+    '<div style="border:1px solid #e6ddd2;border-radius:12px;padding:16px">' + para(parts[0]) +
+    '<p style="margin:0 0 16px;font-size:36px;font-weight:bold;letter-spacing:2px">' + esc(b.pin) + '</p>' + para(parts[1]) + '</div></div>';
 }
 function add_(list, name, from, to) {
   var pin;
@@ -383,7 +394,7 @@ function airbnbSync(stays) {
       if (!b) {
         b = add_(list, name || 'Guest', from, to);
         b.code = s.code;
-        if (!offSeason_(b)) mail.push(['Heating link for ' + b.name + ', arriving ' + nice_(from), 'New Airbnb booking. Paste this into the Airbnb chat:\n\n' + message_(b)]);
+        if (!offSeason_(b)) mail.push(['Heating link for ' + b.name + ', arriving ' + nice_(from), 'New Airbnb booking. Paste this into the Airbnb chat:', b]);
         return;
       }
       delete b.gone;
@@ -391,7 +402,7 @@ function airbnbSync(stays) {
       if (named) b.name = name;
       if (moved) { b.from = from; b.to = to; if (b.morning && b.morning >= to) delete b.morning; }
       if ((moved || named) && !offSeason_(b)) mail.push([(moved ? 'New dates for ' : 'Name added for ') + b.name + '\'s heating link',
-        'The link and PIN are the same. Updated message for the Airbnb chat:\n\n' + message_(b)]);
+        'The link and PIN are the same. Updated message for the Airbnb chat:', b]);
     });
     // Cancelled: missing from the feed for 3 hours. Stays already under way are left alone, as the feed may drop them.
     list = list.filter(function (b) {
@@ -403,7 +414,7 @@ function airbnbSync(stays) {
     });
     save_('BOOKINGS', list);
   });
-  mail.forEach(function (m) { notify_(m[0], m[1]); });
+  mail.forEach(function (m) { if (m[2]) notify_(m[0], m[1] + '\n\n' + message_(m[2]), mailHtml_(m[1], m[2])); else notify_(m[0], m[1]); });
   return mail.length;
 }
 
