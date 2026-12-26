@@ -63,7 +63,7 @@ const saved = { get() { try { return localStorage.getItem("heatingKey") || "" } 
 
 for (let m = 300; m <= 540; m += 15) {
   const t = String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
-  $("time").add(new Option(t, t, t === "06:00", t === "06:00"));
+  $("time").add(new Option(t, t, t === "07:00", t === "07:00"));
 }
 
 function say(text) { $("msg").textContent = text; $("msg").hidden = !text }
