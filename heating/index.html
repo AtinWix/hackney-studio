@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f3d33">
+<title>Guest Heating – Atin's Place</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Heating">
+</head>
+<body>
+<header><div class="in"><a class="place" href="./">Guest Heating</a>
+<span class="logo" role="img" aria-label="made by Atin"><svg viewBox="0 0 96 40" aria-hidden="true"><text x="0" y="31" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="32" fill="#fff">A</text><rect x="25" y="18" width="10" height="4" rx="2" fill="#fff"/><g fill="none" stroke="#fff" stroke-width="2.4"><path d="M44 12v20c0 3 6 5 14 5s14-2 14-5V12"/><ellipse cx="58" cy="12" rx="14" ry="4.5"/><path d="M44 19c0 3 6 5 14 5s14-2 14-5M44 25c0 3 6 5 14 5s14-2 14-5" stroke-width="1.4" opacity=".7"/></g><path d="M66 9c6-9 16-9 22-3-6-1-13 2-17 8z" fill="#fff"/></svg><span>made by<br><b>Atin</b></span></span></div></header>
+<main class="in">
+<p id="msg" role="status" hidden></p>
+
+<div id="app" hidden>
+<h1 id="hello"></h1>
+<section class="card">
+<p class="now" id="now" style="margin:0"></p>
+<p class="mute" id="room"></p>
+<button type="button" class="big" id="boost"></button>
+<p class="mute" id="left" style="margin:12px 0 0"></p>
+</section>
+<section class="card">
+<h2>Morning heating</h2>
+<div id="unset"><label for="time">Heating comes on at</label>
+<select id="time"></select>
+<button type="button" id="set">Set morning heating</button></div>
+<div id="isset"><p class="now" id="when"></p><button type="button" class="plain" id="unsetb">Cancel morning heating</button></div>
+<p class="mute" style="margin:12px 0 0">It stays on for one hour. An hour before you get up works well.</p>
+</section>
+<p class="mute" id="until"></p>
+</div>
+
+<form id="login" hidden>
+<h1>Warm up the studio</h1>
+<p>Type the six-digit PIN from your host's message, or open the link in it.</p>
+<label for="pin">PIN</label>
+<input id="pin" inputmode="numeric" autocomplete="off" maxlength="7" required>
+<button>Continue</button>
+</form>
+
+<section id="about" hidden style="margin-top:32px">
+<h2>What this is</h2>
+<p>Guest Heating lets people staying at <a href="https://studio.atin.co.uk/">Atin's Place</a>, a studio in Hackney, turn the heating on for an hour from their phone. It works only during their stay.</p>
+<p>It connects to the host's own Google Nest thermostat. Guests never need a Google account.</p>
+</section>
+</main>
+<footer><div class="in"><a href="privacy.html">Privacy</a><a href="https://studio.atin.co.uk/">Atin's Place</a></div></footer>
+<script>
+// The "Anyone" address of the Apps Script. Not a secret: it does nothing without a guest's key or PIN.
+const API = "";
+
+const $ = id => document.getElementById(id);
+let key = "", ends = 0, busy = false, last = null;
+const saved = { get() { try { return localStorage.getItem("heatingKey") || "" } catch { return "" } },
+  set(v) { try { v ? localStorage.setItem("heatingKey", v) : localStorage.removeItem("heatingKey") } catch {} } };
+
+for (let m = 300; m <= 540; m += 15) {
+  const t = String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  $("time").add(new Option(t, t, t === "06:00", t === "06:00"));
+}
+
+function say(text) { $("msg").textContent = text; $("msg").hidden = !text }
+function show(app) { $("app").hidden = !app; $("login").hidden = $("about").hidden = app }
+
+async function ask(body) {
+  // text/plain keeps this a simple request, which is all Apps Script accepts from another site
+  const r = await fetch(API, { method: "POST", body: JSON.stringify(body), credentials: "omit" });
+  if (!r.ok) throw Error();
+  return r.json();
+}
+async function send(body, quiet) {
+  if (busy) return;
+  if (!API) { if (!quiet) say("Guest Heating isn't open yet."); return }
+  busy = true;
+  if (!quiet) { say(""); document.querySelectorAll("button").forEach(b => b.disabled = true) }
+  let a;
+  try { a = await ask(body) } catch { a = { error: "Couldn't reach the heating. Please check your signal and try again." } }
+  busy = false;
+  document.querySelectorAll("button").forEach(b => b.disabled = false);
+  if (a.ok) {
+    if (a.key) keep(a.key);
+    if (quiet && !last) say("");
+    draw(a);
+  } else {
+    if (a.signedOut) { keep(""); last = null; show(false) }
+    else if (last) draw(last);
+    else if (!key) show(false);
+    if (!quiet || !last) say(a.error);
+  }
+}
+function keep(k) {
+  key = k;
+  saved.set(k);
+  // kept in the address too, so "Add to Home Screen" carries it
+  history.replaceState(null, "", location.pathname + (k ? "#k=" + k : ""));
+}
+function draw(s) {
+  if (s !== last) { ends = s.on ? Date.now() + s.on.ms : 0; last = s }
+  show(true);
+  const on = ends > Date.now();
+  $("hello").textContent = "Hello " + s.name;
+  $("now").textContent = (on ? `Heating on until ${s.on.until}` : "Boost is off");
+  $("room").textContent = typeof s.room === "number" ? `The room is ${s.room.toFixed(1)}°C` : "";
+  $("boost").textContent = on ? `On – ${Math.max(1, Math.ceil((ends - Date.now()) / 6e4))} min left` : "Heat for 1 hour";
+  $("boost").disabled = on || s.left < 1;
+  $("left").textContent = `Warms the studio to ${s.boostC}°C, then goes back to ${s.backgroundC}°C. ` +
+    (s.left > 0 ? `${s.left} ${s.left === 1 ? "boost" : "boosts"} left today.` : "No boosts left today – please message your host if you're cold.");
+  $("unset").hidden = !!s.morning;
+  $("isset").hidden = !s.morning;
+  $("when").textContent = s.morning ? "Set for " + s.morning.text : "";
+  $("until").textContent = `Works until checkout, ${s.checkout}.`;
+}
+$("boost").onclick = () => send({ action: "boost", key });
+$("set").onclick = () => send({ action: "morning", key, time: $("time").value });
+$("unsetb").onclick = () => send({ action: "cancelMorning", key });
+$("login").onsubmit = e => { e.preventDefault(); send({ action: "login", pin: $("pin").value }) };
+
+function open_() {
+  key = (location.hash.match(/^#k=([0-9a-f]{64})$/) || [])[1] || saved.get();
+  if (key) { keep(key); say("Checking the heating…"); send({ action: "status", key }, true) }
+  else show(false);
+}
+addEventListener("hashchange", open_);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && key) send({ action: "status", key }, true) });
+setInterval(() => { if (!last || busy || document.hidden) return; draw(last); if (ends && ends < Date.now()) send({ action: "status", key }, true) }, 20000);
+open_();
+</script>
+</body>
+</html>

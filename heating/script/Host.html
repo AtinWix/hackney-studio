@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fbf8f4;color:#1d1a17;font:17px/1.5 Arial,sans-serif}
+header{background:#1f3d33;color:#fff;padding:14px 16px}
+.in{max-width:640px;margin:auto}
+header .in{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font:600 26px Georgia,serif;margin:0}h2{font:600 21px Georgia,serif;margin:28px 0 8px}
+main{padding:16px}
+.card{background:#fff;border:1px solid #e6ddd2;border-radius:12px;padding:14px;margin:10px 0}
+label{display:block;margin:10px 0 4px;font-weight:bold}
+input,textarea{width:100%;font:inherit;padding:10px;border:1px solid #8d8378;border-radius:8px;background:#fff}
+textarea{height:210px;font-size:15px}
+button,.btn{display:inline-block;font:inherit;font-weight:bold;min-height:46px;padding:10px 16px;margin:10px 8px 0 0;border:0;border-radius:10px;background:#1f3d33;color:#fff;text-decoration:none;cursor:pointer}
+.plain{background:#ece5db;color:#1d1a17}button:disabled{opacity:.5}
+#note{white-space:pre-wrap;font-weight:bold;color:#a8432c}
+.over{opacity:.55}
+.logo{display:flex;align-items:center;gap:4px;white-space:nowrap;font-weight:bold}.logo small{font-weight:normal;margin-left:4px}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Heating</h1><span class="logo">A-<svg viewBox="42 2 48 38" height="26" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.4"><path d="M44 12v20c0 3 6 5 14 5s14-2 14-5V12"/><ellipse cx="58" cy="12" rx="14" ry="4.5"/></g><path d="M66 9c6-9 16-9 22-3-6-1-13 2-17 8z" fill="#fff"/></svg> <small>made by <b>Atin</b></small></span></div></header>
+<main class="in">
+<p id="note" role="status"><?= note ?></p>
+<div class="card"><b>Nest:</b> <span id="nest">Checking…</span><br><b>Boost:</b> <span id="on">…</span><br>
+<button id="stop" class="plain">Stop boost</button><button id="test" class="plain">10-minute test</button><button id="again" class="plain">Refresh</button></div>
+<h2>New booking</h2>
+<form class="card" id="f">
+<label for="name">Guest's first name</label><input id="name" maxlength="40" required autocomplete="off">
+<label for="from">Works from</label><input id="from" type="datetime-local" required>
+<label for="to">Stops at checkout</label><input id="to" type="datetime-local" required>
+<button>Create link and PIN</button></form>
+<h2>Bookings</h2><div id="list"></div>
+<h2>Nest sign-in</h2><p>Only needed if you get an email saying the app cannot reach the Nest.</p>
+<a class="btn plain" href="<?= link ?>">Connect to Nest</a>
+</main>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+function busy(on) { document.querySelectorAll('button').forEach(function (b) { b.disabled = on; }); }
+function run(fn, args, done) {
+  busy(true);
+  var r = google.script.run.withSuccessHandler(function (s) { busy(false); $('note').textContent = ''; draw(s); if (done) done(); })
+    .withFailureHandler(function (e) { busy(false); $('note').textContent = e.message; });
+  r[fn].apply(r, args || []);
+}
+function el(tag, text, cls) { var x = document.createElement(tag); x.textContent = text || ''; if (cls) x.className = cls; return x; }
+function draw(s) {
+  $('nest').textContent = s.nest;
+  $('on').textContent = s.on || 'off';
+  $('list').textContent = s.bookings.length ? '' : 'None yet.';
+  s.bookings.forEach(function (b) {
+    var c = el('div', '', 'card' + (b.over ? ' over' : ''));
+    c.append(el('b', b.name), el('div', b.when));
+    if (!b.over) {
+      var t = el('textarea'); t.value = b.message; t.readOnly = true; t.setAttribute('aria-label', 'Message for ' + b.name);
+      var copy = el('button', 'Copy message');
+      copy.onclick = function () { t.select(); copy.textContent = document.execCommand('copy') ? 'Copied' : 'Press and hold to copy'; };
+      var no = el('button', 'Cancel booking', 'plain');
+      no.onclick = function () { // two taps, as browsers may block pop-up questions here
+        if (no.dataset.sure) run('hostCancel', [b.id]); else { no.dataset.sure = 1; no.textContent = 'Tap again to cancel'; }
+      };
+      c.append(t, copy, no);
+    }
+    $('list').append(c);
+  });
+}
+$('stop').onclick = function () { run('hostStop'); };
+$('test').onclick = function () { run('hostTest'); };
+$('again').onclick = function () { run('hostState'); };
+$('f').onsubmit = function (e) { e.preventDefault(); run('hostAdd', [$('name').value, $('from').value, $('to').value], function () { $('f').reset(); }); };
+google.script.run.withSuccessHandler(draw).withFailureHandler(function (e) { $('note').textContent = e.message; }).hostState();
+</script>
+</body>
+</html>
