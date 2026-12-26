@@ -64,11 +64,13 @@ function draw(s) {
         var i = el('input'); i.value = b.pin; c.append(i); i.select();
         pin.textContent = document.execCommand('copy') ? 'PIN copied' : 'PIN ' + b.pin; i.remove();
       };
+      var wa = el('a', 'Send by WhatsApp', 'btn'); // opens WhatsApp with the message typed; the host picks the person
+      wa.href = 'https://wa.me/?text=' + encodeURIComponent(b.message); wa.target = '_blank'; wa.rel = 'noopener';
       var no = el('button', 'Cancel booking', 'plain');
       no.onclick = function () { // two taps, as browsers may block pop-up questions here
         if (no.dataset.sure) run('hostCancel', [b.id]); else { no.dataset.sure = 1; no.textContent = 'Tap again to cancel'; }
       };
-      c.append(t, copy, pin, no);
+      c.append(t, wa, copy, pin, no);
     }
     $('list').append(c);
   });
