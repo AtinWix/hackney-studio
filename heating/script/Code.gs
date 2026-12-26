@@ -12,7 +12,7 @@ var BOOST_MIN = 60;
 var MAX_BOOSTS_A_DAY = 6;                  // per booking; the morning hour is extra
 var MORNING_FROM = '05:00', MORNING_TO = '09:00';
 var MAX_WRONG_PINS = 20;                   // per hour, everyone together
-var AIRBNB_FROM = '15:00', AIRBNB_TO = '10:00'; // heating hours for Airbnb stays, on arrival and checkout days
+var AIRBNB_FROM = '14:00', AIRBNB_TO = '10:00'; // heating hours for Airbnb stays: an hour before check-in, to checkout morning
 var OFF_FROM_MONTH = 4, OFF_TO_MONTH = 10;  // arrivals April to October: link is made but not emailed; it waits on the host page
 var KEEP_DAYS = 7;                         // booking details are deleted this long after checkout
 
