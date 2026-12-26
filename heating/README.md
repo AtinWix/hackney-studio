@@ -7,4 +7,6 @@ Lets a guest warm the studio for one hour, or book a morning hour, during their 
 - `script/Code.gs` and `script/Host.html`: the Google Apps Script that controls the Nest. These are copies: changes here do nothing until they are pasted into the script and both deployments are updated. Temperatures and limits are at the top of `Code.gs`.
 - `script/airbnb/`: a separate private script. Every hour it reads the Airbnb calendar feed and the subject lines of Airbnb's confirmation emails, then makes, updates or removes guests' heating links. It uses the main script as a library, so its library version must be raised when `airbnbSync` changes. It is the only part with access to Gmail.
 
+For arrivals from April to October no email is sent. The link is still made and waits on the host page in case of cold weather (`OFF_FROM_MONTH`, `OFF_TO_MONTH`).
+
 No passwords or keys belong in this folder. They are kept in the script's Script Properties.

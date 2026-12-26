@@ -13,6 +13,7 @@ var MAX_BOOSTS_A_DAY = 6;                  // per booking; the morning hour is e
 var MORNING_FROM = '05:00', MORNING_TO = '09:00';
 var MAX_WRONG_PINS = 20;                   // per hour, everyone together
 var AIRBNB_FROM = '15:00', AIRBNB_TO = '10:00'; // heating hours for Airbnb stays, on arrival and checkout days
+var OFF_FROM_MONTH = 4, OFF_TO_MONTH = 10;  // arrivals April to October: link is made but not emailed; it waits on the host page
 var KEEP_DAYS = 7;                         // booking details are deleted this long after checkout
 
 var TZ = 'Europe/London';
@@ -299,7 +300,8 @@ function hostState() {
   } catch (e) { s.nest = 'PROBLEM: ' + e.message; }
   s.bookings = load_('BOOKINGS', []).sort(function (a, b) { return a.from - b.from; }).map(function (b) {
     return {
-      id: b.id, name: b.name, when: nice_(b.from) + ' to ' + nice_(b.to), over: b.to <= now_(),
+      id: b.id, name: b.name, when: nice_(b.from) + ' to ' + nice_(b.to) +
+        (b.code && offSeason_(b) ? '. Warm season: only send this if the weather turns cold.' : ''), over: b.to <= now_(),
       message: message_(b)
     };
   });
@@ -362,6 +364,7 @@ function hostTest() {
 // ---------- Airbnb ----------
 // Called every hour by the private "Guest Heating Airbnb" script, which uses this one as a library.
 // stays = every Airbnb booking now in the calendar feed: [{code, name, from: 'yyyy-MM-dd', to: 'yyyy-MM-dd'}]
+function offSeason_(b) { var m = Number(fmt_(b.from, 'M')); return m >= OFF_FROM_MONTH && m <= OFF_TO_MONTH; }
 function airbnbSync(stays) {
   hostOnly_();
   var mail = [];
@@ -378,14 +381,14 @@ function airbnbSync(stays) {
       if (!b) {
         b = add_(list, name || 'Guest', from, to);
         b.code = s.code;
-        mail.push(['Heating link for ' + b.name + ', arriving ' + nice_(from), 'New Airbnb booking. Paste this into the Airbnb chat:\n\n' + message_(b)]);
+        if (!offSeason_(b)) mail.push(['Heating link for ' + b.name + ', arriving ' + nice_(from), 'New Airbnb booking. Paste this into the Airbnb chat:\n\n' + message_(b)]);
         return;
       }
       delete b.gone;
       var named = name && b.name === 'Guest', moved = b.from !== from || b.to !== to;
       if (named) b.name = name;
       if (moved) { b.from = from; b.to = to; if (b.morning && b.morning >= to) delete b.morning; }
-      if (moved || named) mail.push([(moved ? 'New dates for ' : 'Name added for ') + b.name + '\'s heating link',
+      if ((moved || named) && !offSeason_(b)) mail.push([(moved ? 'New dates for ' : 'Name added for ') + b.name + '\'s heating link',
         'The link and PIN are the same. Updated message for the Airbnb chat:\n\n' + message_(b)]);
     });
     // Cancelled: missing from the feed for 3 hours. Stays already under way are left alone, as the feed may drop them.
@@ -393,7 +396,7 @@ function airbnbSync(stays) {
       if (!b.code || seen[b.code] || b.from <= now_()) return true;
       b.gone = b.gone || now_();
       if (now_() - b.gone < 180 * MIN) return true;
-      mail.push(['Heating link switched off for ' + b.name, 'The Airbnb booking for ' + nice_(b.from) + ' is no longer in your calendar.']);
+      if (!offSeason_(b)) mail.push(['Heating link switched off for ' + b.name, 'The Airbnb booking for ' + nice_(b.from) + ' is no longer in your calendar.']);
       return false;
     });
     save_('BOOKINGS', list);
