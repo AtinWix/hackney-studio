@@ -29,3 +29,9 @@ footer{border-top:1px solid var(--line);padding:16px 0;font-size:15px}
 footer .in{display:flex;flex-wrap:wrap;gap:6px 20px}
 #msg{position:sticky;top:8px;z-index:2}
 .big.off{background:#1f3d33}
+/* guest page: two zones, now and the next morning */
+.zone{border:2px solid var(--z);border-radius:18px;overflow:hidden;background:var(--card);margin:0 0 30px}
+.zone h2{margin:0;padding:12px 18px;background:var(--z);color:#fff;font-size:26px}
+.zone .body{padding:18px}.zone .body>:last-child{margin-bottom:0}
+.nowz{--z:#a8432c}.amz{--z:#2c4d6e}.nowz p{margin:0 0 10px}.nowz #left{margin-top:14px}
+.amz #set{background:var(--z)}.amz #tip{margin-top:14px}.amz #when{margin:0 0 2px}

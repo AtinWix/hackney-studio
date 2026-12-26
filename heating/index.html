@@ -20,20 +20,25 @@
 
 <div id="app" hidden>
 <h1 id="hello"></h1>
-<section class="card">
-<p class="now" id="now" style="margin:0"></p>
+<section class="zone nowz" aria-labelledby="zn">
+<h2 id="zn">Now</h2>
+<div class="body">
+<p class="now" id="now"></p>
 <p class="mute" id="room"></p>
 <button type="button" class="big" id="boost"></button>
-<p class="mute" id="left" style="margin:12px 0 0"></p>
+<p class="mute" id="left"></p>
+</div>
 </section>
-<section class="card">
-<h2>Morning heating</h2>
-<p id="nomorning" hidden>Not available, as your stay ends before the next morning.</p>
-<div id="unset"><label for="time">Heating comes on at</label>
+<section class="zone amz" aria-labelledby="zm">
+<h2 id="zm">Tomorrow morning</h2>
+<div class="body">
+<p id="nomorning" hidden>Not available, as your stay ends before then.</p>
+<div id="unset"><label for="time">Turn the heating on at</label>
 <select id="time"></select>
-<button type="button" id="set">Set morning heating</button></div>
-<div id="isset"><p class="now" id="when"></p><button type="button" class="plain" id="unsetb">Cancel morning heating</button></div>
-<p class="mute" style="margin:12px 0 0">It stays on for one hour. An hour before you get up works well.</p>
+<button type="button" id="set">Set for tomorrow morning</button></div>
+<div id="isset"><p class="now" id="when"></p><p class="mute" id="day"></p><button type="button" class="plain" id="unsetb">Cancel</button></div>
+<p class="mute" id="tip">It stays on for one hour. An hour before you get up works well.</p>
+</div>
 </section>
 <p class="mute" id="until"></p>
 </div>
@@ -107,7 +112,7 @@ function draw(s) {
   show(true);
   const on = ends > Date.now();
   $("hello").textContent = "Hello " + s.name;
-  $("now").textContent = (on ? `Heating on until ${s.on.until} (${Math.max(1, Math.ceil((ends - Date.now()) / 6e4))} min left)` : "Boost is off");
+  $("now").textContent = (on ? `Heating on until ${s.on.until} (${Math.max(1, Math.ceil((ends - Date.now()) / 6e4))} min left)` : "Heating boost is off");
   $("room").textContent = typeof s.room === "number" ? `The room is ${s.room.toFixed(1)}°C` : "";
   $("boost").textContent = on ? "Turn heating off" : "Heat for 1 hour";
   $("boost").classList.toggle("off", on);
@@ -116,9 +121,21 @@ function draw(s) {
   $("unset").hidden = !!s.morning || s.canMorning === false;
   $("nomorning").hidden = !!s.morning || s.canMorning !== false;
   $("isset").hidden = !s.morning;
-  $("when").textContent = s.morning ? "\u2713 Heating will come on " + s.morning.text : "";
+  $("tip").hidden = !$("nomorning").hidden;
+  $("when").textContent = s.morning ? "\u2713 Heating comes on at " + s.morning.time : "";
+  $("day").textContent = s.morning ? s.morning.text.replace(" at", ",") : "";
+  morningTitle();
   $("until").textContent = `Works until ${s.checkout}.`;
 }
+// Between midnight and 9am the next morning time can still be today
+function morningTitle() {
+  const at = last && last.morning ? last.morning.time : $("time").value;
+  const now = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format();
+  const when = at > now ? "this morning" : "tomorrow morning";
+  $("zm").textContent = when[0].toUpperCase() + when.slice(1);
+  $("set").textContent = "Set for " + when;
+}
+$("time").onchange = morningTitle;
 $("boost").onclick = () => send({ action: ends > Date.now() ? "stop" : "boost", key });
 $("set").onclick = () => send({ action: "morning", key, time: $("time").value });
 $("unsetb").onclick = () => send({ action: "cancelMorning", key });
