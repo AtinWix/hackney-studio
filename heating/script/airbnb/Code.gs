@@ -1,5 +1,6 @@
 // Guest Heating Airbnb. A private helper with no web page: it is the only part that can see Gmail.
 // Every hour it reads the Airbnb calendar feed, looks up each guest's first name, and passes both to the heating script.
+// It looks in the bin too, as the host clears these emails out.
 // It reads only the sender and subject line of Airbnb's "Reservation confirmed" emails, never the message itself.
 // Script Property needed: AIRBNB_ICAL_URL (Airbnb's calendar export link; treat it as private).
 // Library needed: the "Guest Heating Test" script, named Heating.
@@ -33,7 +34,7 @@ function parse_(text) {
 function firstName_(code) {
   var store = PropertiesService.getScriptProperties(), known = store.getProperty('NAME_' + code);
   if (known) return known;
-  var found = Gmail.Users.Messages.list('me', { q: 'from:automated@airbnb.com subject:"Reservation confirmed" "' + code + '"', maxResults: 5 }).messages || [];
+  var found = Gmail.Users.Messages.list('me', { q: 'from:automated@airbnb.com subject:"Reservation confirmed" "' + code + '"', maxResults: 5, includeSpamTrash: true }).messages || [];
   for (var i = 0; i < found.length; i++) {
     var headers = Gmail.Users.Messages.get('me', found[i].id, { format: 'metadata', metadataHeaders: ['Subject'] }).payload.headers || [];
     var m = headers.length && headers[0].value.match(/Reservation confirmed - (\S+).* arrives /);
